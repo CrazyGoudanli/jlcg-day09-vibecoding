@@ -956,7 +956,6 @@ h3{font-size:44px}
     <button id="railtab" aria-label="展开目录" aria-expanded="false" title="课程目录 (M)"><span></span>目录</button>
     <button id="railhome" data-go="0" title="首页"><b>DAY 09</b>九炼成钢</button>
     <div id="ctl">
-      <button id="vc-open" title="H">课堂</button>
       <button id="b-present" title="⌘ / Ctrl + E">演讲者模式</button>
       <button id="settings" aria-expanded="false" aria-label="放映设置" title="放映设置">•••</button>
       <button id="fullscreen" aria-label="全屏" title="全屏 (F)"></button>
@@ -968,6 +967,7 @@ h3{font-size:44px}
     <button id="b-theme">浅色模式</button><button id="b-pip">讲师小窗</button>
   </div>
   <footer><div id="context"></div>
+    <button id="vc-open" title="学员实战台 (H)">学员实战台</button>
     <div id="nav"><button id="b-prev" aria-label="上一页"></button><output id="pg"></output><button id="b-next" aria-label="下一页"></button></div>
   </footer>
   <div id="prog"><i></i></div>
@@ -1254,9 +1254,10 @@ function summary(){
 
 </script>
 <script>
+window.vcTasks=tasks;
 // 课堂模拟只改变演示状态。
 const controls=(...buttons)=>`<div class="row controls">${buttons.join('')}</div>`;
-const exercise=i=>`<button class="action" data-exercise="${i}">随堂练习${icon('plan')}</button>`;
+const exercise=i=>`<button class="action" data-exercise="${i}"><span class="vc-time-art"></span>课堂作业　3 分钟</button>`;
 const promptBtn=id=>exercise(({15:6,10:6,11:7,12:8,13:8,14:9})[id]);
 const lab=(key,initial=0)=>data.lab[key]??initial;
 const keyBtn=(key,v,label,cls='',extra='')=>`<button class="${cls}" data-lab="${key}" data-value="${v}" aria-pressed="${lab(key,key==='doc'?1:0)===v}" ${extra}>${label}</button>`;
@@ -1583,6 +1584,6 @@ show(getHash());
     w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><title>讲师小窗</title><body></body>');w.document.close();build(w)};
   setInterval(render,250)})();
 </script>
-<link rel="stylesheet" href="classroom.css"><script src="classroom-qr.js"></script><script src="cloud.js"></script><script src="teacher.js"></script>
+<link rel="stylesheet" href="classroom.css?v=9d186e2f144a"><script src="classroom-qr.js?v=cb3b554e0282"></script><script src="cloud.js"></script><script src="teacher.js?v=4c401e1ed428"></script>
 </body>
 </html>
