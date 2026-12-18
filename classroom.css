@@ -10,7 +10,15 @@ footer #vc-open{padding:9px 14px 9px 18px;font-size:22px;margin-left:auto;margin
 @media(max-width:1500px){#bar{gap:6px}#bar button{padding:6px 8px}#bar #aud span{display:none}}
 @media(max-width:1310px){#bar #pageinfo,#bar #aud{display:none}}
 @media(max-width:1120px){#bar #preset,#bar #clock{display:none}}
-.vc-time-art{display:block;flex:none;background:url(media/objects/desk.png) 0 100%/300% 300%;mix-blend-mode:screen;aspect-ratio:1;width:clamp(74px,13vh,138px)}
+/* Outline of the 418px stopwatch tile. Preserve its dark dial on every button background. */
+.vc-time-art{
+ display:block;flex:none;aspect-ratio:1;width:clamp(74px,13vh,138px);
+ background:url(media/objects/desk.png) no-repeat 0 100%/300% 300%;
+ --stopwatch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 418 418'%3E%3Cpath fill='white' d='M60 220 Q60 162 102 119 L97 112 Q92 117 88 113 L72 92 Q68 86 92 69 Q111 54 116 59 L133 82 Q134 85 130 89 L134 94 Q158 79 189 74 V64 Q172 62 172 56 V21 C172 -1 257 -1 257 21 V56 Q257 62 241 64 V73 Q268 77 290 90 L292 87 Q288 85 291 81 L305 63 C313 50 355 78 346 94 L332 113 Q329 116 323 113 L321 116 Q358 160 358 220 C358 302 292 368 218 368 C124 371 60 309 60 220Z'/%3E%3C/svg%3E");
+ -webkit-mask:var(--stopwatch) center/contain no-repeat;
+ mask:var(--stopwatch) center/contain no-repeat;
+ transform:translateY(5%);
+}
 #stage:not(.sun,.light) .slide button[data-exercise].action{font-weight:600;font-size:28px;color:#ffd050;background:#ffbe2316;border:1px solid #ffc34466;padding:7px 22px 7px 13px;box-shadow:none;gap:12px;min-height:70px;white-space:nowrap}
 #stage .vc-time-art{width:51px}
 #stage:not(.sun,.light) .slide button[data-exercise].action:hover{background:#ffbe2328}
