@@ -37,3 +37,5 @@
 .vc#vc-screen .vwork{max-height:65vh;font-size:1.85vw}
 .vc#vc-screen img{max-height:56vh}
 .vc #vpass{width:225px}
+
+.vc[aria-busy=true] :is(button,select):disabled{cursor:progress;opacity:.62}

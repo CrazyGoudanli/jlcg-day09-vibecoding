@@ -78,7 +78,13 @@
  }
  async function guard(fn){
   if(busy)return;busy=true;
-  try{await fn()}catch(e){error(e.message||'无法连接课堂服务')}finally{busy=false}
+  panel.setAttribute('aria-busy','true');
+  const nodes=panel.querySelectorAll('button:not([data-v=close]),select');
+  nodes.forEach(n=>n.disabled=true);
+  const wait=setTimeout(()=>{if(panel.open)error('同步中…')},250);
+  try{await fn();if(query('#verror')?.textContent==='同步中…')error('')}
+  catch(e){error(e.message||'无法连接课堂服务')}
+  finally{clearTimeout(wait);nodes.forEach(n=>n.disabled=false);panel.removeAttribute('aria-busy');busy=false}
  }
  window.classroomOpen=({index,tab:from}={})=>{
   if(!panel.open)panel.showModal();
@@ -101,10 +107,10 @@
  }
  const change=t=>{project('');tab=t;draw()};
  panel.onchange=e=>{if(e.target.id==='vselect'){idx=+e.target.value;change('practice')}};
- panel.onclick=e=>e.target.closest("[data-v]")&&guard(async()=>{
+ panel.onclick=e=>{if(e.target.closest('[data-v=close]'))return panel.close();if(e.target.closest('[data-v]'))guard(async()=>{
   const a=e.target.closest('[data-v]')?.dataset.v;if(!a)return;
   const [op,val]=a.split('-');
-  if(a==='close')return panel.close();
+
   if(op==='show'||a==='hide'){project(val||'');if(view||a==='hide')draw();return}
   if(a==='refresh')return sync();
   if(op==='pick'||op==='work'){idx=+val;return change(tab)}
@@ -121,7 +127,7 @@
    return sync('time',{i:idx,seconds:a==='run'&&!left?180:left,run:a==='run'?!running:a!=='reset'&&!!running&&left>0})
   }
   change(a)
- });
+ })};
  screen.onclick=e=>{if(e.target.closest('[data-v]'))screen.close()};
  screen.onclose=()=>{if(view){view='';draw()}};
  panel.onclose=()=>project('');
