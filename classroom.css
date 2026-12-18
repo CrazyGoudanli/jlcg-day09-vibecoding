@@ -1,0 +1,39 @@
+#bar #vc-open,#mast #vc-open{color:var(--gold);font-weight:650;min-width:4em}
+@media(max-width:1440px){#bar{gap:6px}#bar button{padding:6px 8px}#bar #aud span{display:none}}
+@media(max-width:1250px){#bar #pageinfo,#bar #aud{display:none}}
+.vc{box-sizing:border-box;color-scheme:dark;width:min(1020px,95vw);max-height:94vh;overflow:auto;background:linear-gradient(140deg,#222224,#121213 55%);border:1px solid #464648;box-shadow:0 32px 120px #0009;color:#f6f5ef;padding:26px 30px;border-radius:22px;font:16px/1.5 "PingFang SC",system-ui,sans-serif;letter-spacing:0;margin:auto;overscroll-behavior:contain;z-index:128}
+.vc::backdrop{background:#000b;backdrop-filter:blur(5px)}
+.vc *{box-sizing:border-box}
+.vc h2,.vc h3,.vc p{font:inherit;letter-spacing:0;margin:0}
+.vc h2{font-weight:750;font-size:28px}.vc h3{font-size:22px;font-weight:bold}
+.vc button,.vc input,.vc select{font:inherit;padding:9px 16px;border-radius:10px;background:#29292c;border:1px solid #424246;cursor:pointer;color:#fff}
+.vc button:hover,.vc button[aria-pressed=true]{border-color:#ffda29;color:#ffda29}
+.vc button.vgold{color:#181408;background:linear-gradient(#ffeb73,#ffd020);border-color:#ffda29;font-weight:bold}
+.vc button:disabled{opacity:.45;cursor:default}
+.vc .vrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vc .vrow>*:first-child{margin-right:auto}
+.vc .vbar{border-bottom:1px solid #ffffff22;padding-bottom:16px;margin-bottom:20px}
+.vc .vbar b,.vc b,.vc small{color:#ffda29}
+.vc .vhero{padding:24px 0;display:grid;gap:12px;text-align:center;justify-items:center}
+.vc .vhero svg{width:min(310px,48vh);border-radius:15px}
+.vc .vhero img{width:min(330px,40vw);mix-blend-mode:screen}
+.vc .vclock{font:700 clamp(42px,6vw,78px)/1.2 ui-monospace,monospace;letter-spacing:-.06em;color:#ffda29}
+.vc .vtime{display:flex;gap:14px;align-items:center;justify-content:center;margin:24px 0;flex-wrap:wrap}
+.vc .vnav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 22px}
+.vc .vnav button{text-align:left;font-weight:600;padding:10px 14px}
+.vc .vnav small{display:block;font-weight:400;font-size:13px;margin-top:4px}
+.vc .vnav button:not(.available) small,.vc .vdim{color:#b5b5ba}
+.vc .vlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.vc .vlist button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:4px}
+.vc .vlist span{font-size:14px;color:#c1c1c4}
+.vc .vlist .asking{border-color:#fd9256}
+.vc .vlist .asking b{color:#ffac7d}
+.vc .vwork{white-space:pre-wrap;overflow-wrap:anywhere;max-height:49vh;overflow:auto;background:#080808;padding:22px;line-height:1.7;margin-top:18px;border-radius:14px}
+.vc .vwork img{display:block;max-width:100%;max-height:45vh;margin:8px auto;object-fit:contain}
+.vc #verror{color:#ffab80}
+.vc#vc-screen{width:92vw;max-height:92vh;padding:4vh 5vw;font-size:2.2vw}
+.vc#vc-screen h2{font-size:3.4vw}
+.vc#vc-screen .vclock{font-size:8vw}
+.vc#vc-screen .vwork{max-height:65vh;font-size:1.85vw}
+.vc#vc-screen img{max-height:56vh}
+.vc #vpass{width:225px}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO 工作台 · 任务与作品</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1><i></i><span>GEO</span> 工作台</h1><nav><button id="demo">课堂样例</button><button id="own">我的记录</button></nav>
+<div class="tools"><button id="reset">重置样例</button><button id="backup">导出备份</button><button id="load">恢复备份</button><input type="file" id="file" accept=".json" hidden></div></header>
+<main><div id="notice" hidden role="alert"></div>
+<div class="bar"><h2><small>01</small>任务流水线</h2><span id="summary"></span><button class="primary" id="add">＋ 新建任务</button></div>
+<section id="lanes" aria-label="每个角色正在做的任务"></section>
+<div class="bar"><h2><small>02</small>已发布作品</h2><div id="stats"></div><div class="tools"><button id="import">导入 Excel</button><button id="export">导出明细</button></div></div>
+<section class="ledger"><div class="filters"><input type="search" id="search" placeholder="搜索买单词或作品" aria-label="搜索作品"><select id="platform" aria-label="发布平台"></select><span>点作品查看历史或登记复测</span></div>
+<div class="scroll"><table><thead><tr><th>时间</th><th>买单词</th><th>发布平台</th><th>文章或短视频内容</th><th>AI 平台搜索结果与排名</th></tr></thead><tbody></tbody></table></div>
+<div id="empty" hidden></div></section>
+<footer id="hint"></footer></main>
+<dialog id="modal"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><form id="edit"></form></dialog>
+<output hidden role="status"></output>
+<script src="rules.js"></script><script src="excel.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的项目 · Vibe Coding 学员端</title><link rel="stylesheet" href="student.css"></head>
+<body>
+<header><strong><b>DAY 09</b>　九炼成钢</strong><span id="connection">VIBE CODING</span><button hidden id="account"></button></header>
+<main id="entry">
+ <div class="intro"><img src="media/objects/engineer.png" alt="正在拼装项目的机器人"></div>
+ <form id="join"><small>学员实战台　 /　 DAY 09</small><h1>Vibe Coding</h1><p>跟着老师，一步步做出自己的产品。</p>
+ <label>学号<input name="no" maxlength="5" required inputmode="numeric" pattern="[0-9]{1,5}" placeholder="例如 01"></label>
+ <label>姓名<input name="name" maxlength="24" required placeholder="填写你的姓名"></label>
+ <label id="pinRow" hidden>课堂入场码<input name="pin" autocomplete="off" maxlength="12" placeholder="见老师投屏，扫码自动填写"></label>
+ <details id="resume"><summary>换了设备？输入换机码</summary><input name="code" aria-label="换机码" placeholder="点原设备右上角的名字查看" autocomplete="off"></details>
+ <button class="gold">进入课堂　→</button><p id="error" role="alert"></p></form>
+</main>
+<main id="desk" hidden>
+ <aside><div class="row"><h2>我的项目</h2><b id="progress"></b></div><div class="meter"><i></i></div><nav id="steps"></nav></aside>
+ <section id="lesson"><select id="jump" aria-label="选择练习"></select><button hidden id="follow"></button><div id="content"></div></section>
+</main>
+<dialog><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
+<output hidden role="status"></output>
+<script src="cloud.js"></script><script src="student.js"></script></body></html>
