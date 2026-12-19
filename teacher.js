@@ -22,7 +22,36 @@
   return
  }
  const panel=dialog('vc-panel');
- let key=sessionStorage.getItem('vc-teacher-'+(window.VC?.demo?'demo':'live'))||'',snap,idx=0,tab='qr',offset=0,detail,view='',busy=false;
+ const VC_PASS_HASH='ea61a04ad4f9efbc88479348bb8cbe7923f33a9bf78abb3f87c341f249574100';
+ const VC_PASS_KEY='vc-teacher-pass-v2';
+ function vcSha256(s){const b=new TextEncoder().encode(String(s));const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const len=(((b.length+9+63)>>6)<<6),buf=new Uint8Array(len);buf.set(b);buf[b.length]=0x80;const v=new DataView(buf.buffer);v.setUint32(len-8,Math.floor((b.length*8)/0x100000000),false);v.setUint32(len-4,(b.length*8)>>>0,false);const w=new Uint32Array(64);for(let i=0;i<len;i+=64){for(let j=0;j<16;j++)w[j]=v.getUint32(i+j*4,false);for(let j=16;j<64;j++){const s0=((w[j-15]>>>7)|(w[j-15]<<25))^((w[j-15]>>>18)|(w[j-15]<<14))^(w[j-15]>>>3);const s1=((w[j-2]>>>17)|(w[j-2]<<15))^((w[j-2]>>>19)|(w[j-2]<<13))^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)>>>0}let[a,c,d,e,f,g,h,k]=H;for(let j=0;j<64;j++){const S1=((f>>>6)|(f<<26))^((f>>>11)|(f<<21))^((f>>>25)|(f<<7));const ch=(f&g)^(~f&h);const t1=(k+S1+ch+K[j]+w[j])>>>0;const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));const maj=(a&c)^(a&d)^(c&d);const t2=(S0+maj)>>>0;k=h;h=g;g=f;f=(e+t1)>>>0;e=d;d=c;c=a;a=(t1+t2)>>>0}H[0]=(H[0]+a)>>>0;H[1]=(H[1]+c)>>>0;H[2]=(H[2]+d)>>>0;H[3]=(H[3]+e)>>>0;H[4]=(H[4]+f)>>>0;H[5]=(H[5]+g)>>>0;H[6]=(H[6]+h)>>>0;H[7]=(H[7]+k)>>>0}return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
+ const readSavedKey=()=>{try{const k=localStorage.getItem(VC_PASS_KEY)||'';return k&&vcSha256(k)===VC_PASS_HASH?k:''}catch{return ''}};
+ let key=readSavedKey(),snap,idx=0,tab='qr',offset=0,detail,view='',busy=false;
+ const gate=document.createElement('div');
+ gate.id='vc-teacher-gate';
+ gate.hidden=!!key;
+ gate.innerHTML=`<div class="gate-card">
+  <div class="gate-brand"><img src="media/brand/qieman-logo.png" alt="且曼学院 AI"><span class="gate-tag">DAY 09 · 老师端</span></div>
+  <h2>进入 Vibe Coding 课件</h2>
+  <p>请输入老师密码以进入课件并开启课堂控场权限。</p>
+  <form id="vc-gate-form" autocomplete="off"><input id="vc-gate-pass" type="password" placeholder="请输入老师密码" required><button type="submit">进入课件 →</button></form>
+  <div class="gate-err" id="vc-gate-err"></div>
+  <div class="gate-foot"><a href="student.html${window.VC?.demo?'?demo=1':''}">我是学员，进入学员实战台 →</a></div>
+ </div>`;
+ document.body.append(gate);
+ ['wheel','touchstart','touchend','click'].forEach(ev=>gate.addEventListener(ev,e=>e.stopPropagation()));
+ addEventListener('keydown',e=>{if(!gate.hidden)e.stopPropagation()},true);
+ gate.querySelector('#vc-gate-form').onsubmit=async e=>{
+  e.preventDefault();
+  const inp=gate.querySelector('#vc-gate-pass'),errEl=gate.querySelector('#vc-gate-err'),val=inp.value.trim();
+  errEl.textContent='';
+  if(vcSha256(val)!==VC_PASS_HASH){errEl.textContent='老师密码错误，请重试';inp.select();return}
+  key=val;
+  try{localStorage.setItem(VC_PASS_KEY,key)}catch{}
+  inp.value='';gate.hidden=true;
+  if(location.protocol!=='file:')refresh();
+ };
+ if(!gate.hidden)setTimeout(()=>gate.querySelector('#vc-gate-pass')?.focus(),50);
  const btn=(action,title,cls='')=>`<button data-v="${action}" class="${cls}">${title}</button>`;
  const pill=query('#vc-open');
  const scope=()=>idx<6?'六步工程法':'交接与迭代';
@@ -54,7 +83,7 @@
  const count=i=>snap.students.filter(s=>s.done.includes(i)).length;
  const progress=()=>`已提交 ${count(idx)} / ${snap.students.length}　·　求助 ${snap.students.filter(s=>s.help===idx).length}`;
  const lock=()=>btn('lock',active()?'已解锁 · 点击锁定':'解锁本关',active()?'':'vgold');
- const qr=()=>`<div class="vqr"><div>${SimpleQR.renderToSVG(snap.qr||snap.url,{pad:4})}</div><section><b>DAY 09　 /　 VIBE CODING</b><h2>扫码进入学员实战台</h2><p>填写学号和姓名，跟随老师完成十份作业。</p><p>结业时，领取你的项目档案和四人 AI 团队。</p>${snap.pin?`<div class="vpin">电脑入场码　<b>${esc(snap.pin)}</b></div>`:''}<small>${esc(snap.url)}</small></section></div>`;
+ const qr=()=>`<div class="vqr"><div>${SimpleQR.renderToSVG(snap.qr||snap.url,{pad:4})}</div><section><b>DAY 09　 /　 VIBE CODING</b><h2>扫码进入学员实战台</h2><p>填写学号、姓名与学员密码，跟随老师完成十份作业。</p><p>结业时，领取你的项目档案和四人 AI 团队。</p>${snap.pin?`<div class="vpin">学员课堂密码　<b>${esc(snap.pin)}</b></div>`:''}<small>${esc(snap.url)}</small></section></div>`;
  const answer=w=>`<div class="vwork">${esc(w.body)}${w.image?`<img src="${esc(w.image)}" alt="学员截图">`:''}</div>`;
  function brief(){
   const [name,out,ask,hint]=task(),lines=steps[idx];
@@ -111,7 +140,7 @@
   const data=await r.json();if(!r.ok)throw Error(data.error);return data
  }
  async function sync(op='status',d={}){
-  version++;snap=await api(op,d);badge();offset=snap.now-Date.now();sessionStorage.setItem('vc-teacher-'+(window.VC?.demo?'demo':'live'),key);
+  version++;snap=await api(op,d);badge();offset=snap.now-Date.now();try{localStorage.setItem(VC_PASS_KEY,key)}catch{}
   if(tab==='person')detail.work=(await api('detail',{no:detail.no})).work;
   draw();if(view==='practice')project(view)
  }

@@ -14,7 +14,7 @@
   if(data.pin){
    const url=new URL('student.html',location.href);
    if(demo)url.search='?demo=1';
-   data.url=url.href;data.qr=data.url+'#pin='+data.pin
+   data.url=url.href;data.qr=data.url
   }
   return data
   }catch(e){if(e.name==='AbortError'||e instanceof TypeError)throw Error('网络连接不稳，请刷新确认后再试');throw e}finally{clearTimeout(timeout)}

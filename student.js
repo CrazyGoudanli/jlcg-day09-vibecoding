@@ -3,9 +3,9 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;'
 const pad=n=>String(n).padStart(2,'0');
 const storage=window.VC?.store||localStorage;
 if(window.VC){
- $('#pinRow').hidden=!!VC.pin;
- $('[name=pin]').value=VC.pin;
-
+ $('#pinRow').hidden=false;
+ $('[name=pin]').required=true;
+ if(VC.pin)$('[name=pin]').value=VC.pin;
 }
 let user=JSON.parse(storage.getItem('vc-user')||'null'),state,work={},idx=0,offset=0,revision=0,record={},pending=false,notice;
 function say(t){const el=$('output');el.textContent=t;el.hidden=false;clearTimeout(notice);notice=setTimeout(()=>el.hidden=true,3000)}

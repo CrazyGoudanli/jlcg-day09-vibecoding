@@ -122,3 +122,20 @@ footer #vc-open{padding:9px 14px 9px 18px;font-size:22px;margin-left:auto;margin
  .vc .vbrief h2{font-size:1.48em}
  .vc .vline{padding:.6em 0}
 }
+#vc-teacher-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 24%,rgba(255,202,57,.14),rgba(8,9,12,.97) 62%),#08090c;backdrop-filter:blur(16px);color:#f6f5f2;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+#vc-teacher-gate[hidden]{display:none}
+#vc-teacher-gate .gate-card{width:min(440px,100%);padding:34px 32px 28px;border-radius:22px;background:rgba(20,21,26,.94);border:1px solid rgba(255,202,57,.34);box-shadow:0 28px 80px rgba(0,0,0,.65);box-sizing:border-box}
+#vc-teacher-gate .gate-brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+#vc-teacher-gate .gate-brand img{height:28px;width:auto}
+#vc-teacher-gate .gate-tag{font-size:12px;font-weight:700;letter-spacing:.08em;color:#ffca39;padding:4px 10px;border-radius:999px;background:rgba(255,202,57,.12);border:1px solid rgba(255,202,57,.32)}
+#vc-teacher-gate h2{margin:0 0 8px;font:800 24px/1.3 "PingFang SC",system-ui,sans-serif;color:#fff}
+#vc-teacher-gate p{margin:0 0 20px;font-size:14px;line-height:1.55;color:#b7b8c0}
+#vc-teacher-gate form{display:flex;flex-direction:column;gap:12px}
+#vc-teacher-gate input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:#0b0c10;color:#fff;font-size:16px;outline:none;box-sizing:border-box}
+#vc-teacher-gate input:focus{border-color:#ffca39}
+#vc-teacher-gate button{height:48px;border:0;border-radius:12px;background:linear-gradient(150deg,#ffe066,#ffb800);color:#1c1404;font-size:16px;font-weight:800;cursor:pointer}
+#vc-teacher-gate button:hover{filter:brightness(1.06)}
+#vc-teacher-gate .gate-err{min-height:20px;margin-top:8px;font-size:13.5px;color:#ff8e72}
+#vc-teacher-gate .gate-foot{margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:flex-end}
+#vc-teacher-gate .gate-foot a{color:#ffca39;font-size:13.5px;text-decoration:none}
+#vc-teacher-gate .gate-foot a:hover{text-decoration:underline}
