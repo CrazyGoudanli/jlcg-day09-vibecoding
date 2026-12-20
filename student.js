@@ -36,7 +36,7 @@ function nav(){
   const indices=state.tasks.map((_,i)=>i).slice(a,b);
   const target=indices.includes(idx)?idx:indices.find(i=>open(i)&&!done(i))??indices.find(open)??a;
   const progress=j===2?n+'/10':indices.filter(done).length+'/'+(b-a);
-  return `<button data-step="${target}" aria-current="${a===start}"><i class="mini m${j}"></i><strong>${name}</strong><small>${progress}</small></button>`
+  return `<button data-step="${target}" aria-current="${a===start}"><i class="mini" data-glyph="${['layers','journal','cup'][j]}"></i><strong>${name}</strong><small>${progress}</small></button>`
  }).join('');
  const status=i=>!open(i)?(done(i)?'已交 · 锁定':'待解锁'):draft(i)?'有草稿':done(i)?'已提交':'可练习';
  $('#steps').hidden=start===10;
@@ -115,10 +115,11 @@ async function draw(){
  if(i===10)return finish(id);
  const [title,task,ask,hint]=state.tasks[i],saved=draft(i),sent=work[i];
  record=saved||{body:sent?.body||'',image:sent?.image||'',base:sent?.stamp||0};
- const art=i<6?`<div class="art" style="background-position:${i%3*50}% ${i>=3?100:0}%"></div>`:`<div class="mini desk" style="background-position:${['0 0','50% 0','50% 100%','0 50%'][i-6]}"></div>`;
+ const glyph=['bulb','checklist','layers','calendar','laptop','verify','journal','folder','gear','write'][i];
+ const art=`<div class="${i<6?'art':'mini desk'}" data-glyph="${glyph}"></div>`;
  const hero=`<header class="hero">${art}<div><small>课堂作业 ${pad(i+1)}　/　10　·　${title}</small><h1>${task}</h1><p>${ask}</p></div><div class="time">${open(i)?'<span id="clock"></span>':'待解锁'}<small>${saved?'有草稿':sent?'已提交':open(i)?'待提交':'请跟随老师'}</small></div></header>`;
  if(!open(i)){
-  main.innerHTML=hero+`<div class="locked"><i class="mini padlock"></i><h3>等待老师解锁「${title}」</h3><p>${sent?'本关已提交。':saved?'草稿已保留。':''}解锁后，这里会自动显示提示词和提交区。</p></div>`;return
+  main.innerHTML=hero+`<div class="locked"><i class="mini" data-glyph="lock"></i><h3>等待老师解锁「${title}」</h3><p>${sent?'本关已提交。':saved?'草稿已保留。':''}解锁后，这里会自动显示提示词和提交区。</p></div>`;return
  }
  main.innerHTML=hero+`<div class="workspace"><section class="instructions">
  <h3><b>01</b>　复制提示词</h3>
@@ -132,7 +133,7 @@ async function draw(){
  </div>`:''}</section>
  <section class="submit"><div class="row"><h3><b>02</b>　提交成果</h3>${btn('help',state.help===i?'撤回求助':'我遇到困难')}</div>
  <p>${hint}</p>
- ${i===4||i===6?'<label class="upload">${i===4?"项目运行截图":"目录截图（可选）"}<input type="file" id="photo" aria-label="上传截图" accept="image/*"></label><div id="shot"></div>':''}
+ ${i===4||i===6?`<label class="upload">${i===4?"项目运行截图":"目录截图（可选）"}<input type="file" id="photo" aria-label="上传截图" accept="image/*"></label><div id="shot"></div>`:''}
  <textarea id="body" maxlength="40000" placeholder="${i===4?'补充说明（选填）':'把'+task.replace('或目录截图','')+'粘贴在这里…'}" aria-label="作业内容"></textarea>
  <span id="status">${saved?'本机草稿，尚未提交':sent?'已同步给老师，可继续更新':'请勿提交密码、密钥或客户隐私'}</span>
  ${btn('submit',sent?'更新本关作业':'提交本关作业　→','gold')}</section></div>`;
@@ -180,7 +181,7 @@ async function finish(id){
  const missing=state.tasks.map((t,i)=>done(i)?'':t[0]).filter(Boolean);
  const available=!missing.length&&state.room.final;
  const roles=['产品经理','架构排期','开发测试','交接运维'];
- const teamArt=roles.map((name,j)=>`<div><i style="background-position:${j%2*100}% ${Math.floor(j/2)*100}%"></i>${name}</div>`).join('');
+ const teamArt=roles.map((name,j)=>`<div><i data-glyph="bot${j}"></i>${name}</div>`).join('');
  $('#content').innerHTML=`<section class="graduation ${available?'ready':''}"><small>DAY 09　 /　结业领取</small>
  <h1>${available?esc(user.name)+' 的':'我的'}<b> AI 产研团队</b></h1>
  <p>${missing.length?'还差 '+missing.length+' 份作业，点下方环节返回补交。':available?'把团队提示词发给 AI，四位 Bot 会先介绍自己，再各给你一句可以直接用的指令。':'已交齐十份作业，等待老师开放领取。'}</p>

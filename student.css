@@ -50,10 +50,8 @@ nav button{display:flex;align-items:center;justify-content:center;gap:10px;backg
 #modules small{font-size:13px;background:#ffffff0a;padding:1px 10px;border-radius:18px;color:inherit}
 #modules [aria-current=true]{border-color:var(--y);background:linear-gradient(transparent,#ffc3200e)}
 nav button:hover,nav button[aria-current=true]{color:var(--y)}
-.mini,.art,.team i{display:block;flex:none;aspect-ratio:1;background-size:300% 300%;background-image:url(media/objects/desk.png);mix-blend-mode:screen}
+.mini,.art,.team i{display:block;flex:none;aspect-ratio:1}
 #modules i{width:40px}
-.m0,.art{background-image:url(media/objects/steps.png);background-size:300% 200%;background-position:100% 0}
-.m2{background-image:url(media/objects/shops.png);background-size:300% 200%;background-position:100% 100%}
 #steps{grid-template-columns:repeat(var(--count),1fr);gap:6px;margin:20px 0}
 #steps button{font-size:16px;text-align:left;padding:10px 4px;line-height:1.45;border:1px solid transparent}
 #steps [aria-current=true]{background:#ffca3613;border-color:#ffca3659}
@@ -87,12 +85,12 @@ textarea{min-height:175px;margin:0 0 8px}
 #shot img{max-height:184px;max-width:100%;display:block;margin:10px auto}
 #remove{margin-bottom:10px}
 .locked,.graduation{text-align:center;padding:24px 0}
-.locked i{width:108px;margin:auto auto 16px;background-position:100% 0}
+.locked i{width:108px;margin:auto auto 16px}
 .locked p,.graduation p{margin-top:10px}
 .graduation{background:radial-gradient(ellipse at center,#ffbd1914,transparent 66%)}
 .graduation h1{font-size:clamp(29px,3.5vw,48px);overflow-wrap:anywhere}
 .team{display:grid;grid-template-columns:repeat(4,1fr);max-width:815px;margin:24px auto;gap:12px;font:700 20px/1.4 Shu,sans-serif}
-.team i{width:100%;margin:0 auto 12px;background:url(media/objects/roles.png) 0 0/200% 200%;filter:grayscale(.8) brightness(.6)}
+.team i{width:100%;margin:0 auto 12px;filter:grayscale(.8) brightness(.6)}
 .ready .team i{filter:none}
 #gift button{margin:6px}
 #gift details{margin:20px auto 0;max-width:800px}
