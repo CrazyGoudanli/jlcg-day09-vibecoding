@@ -176,3 +176,8 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
  #prompts .text{max-height:170px}
  textarea{min-height:140px}
 }
+
+.rewrite-demo{margin-top:16px;padding:14px 0;border-top:1px solid #ffffff26;font-size:15px}
+.rewrite-demo p{margin:9px 0;color:#ccc}
+.rewrite-demo>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rewrite-demo button{background:var(--y);color:#171717;padding:7px 12px;font-size:15px}

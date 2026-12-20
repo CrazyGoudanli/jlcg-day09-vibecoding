@@ -904,6 +904,33 @@ h3{font-size:44px}
 .role .bot-result{padding:25px 0 15px;border-top:1px solid #ffffff28;color:#fafafa;font-size:32px}
 .role .bot-result b{display:block;color:#ffda29;font-size:26px;margin-bottom:10px}
 
+/* 同一篇文章从作品表进入总管待办，右侧保留三条交接记录。 */
+.layout.iteration{grid-template-columns:906px 1fr;gap:82px}
+.oldFlow,.sampleTop,.samplePost,.inbox,.writeback .record>div{display:flex;align-items:center}
+.oldFlow{gap:22px;color:var(--soft);font-size:32px;margin-bottom:26px}
+.oldFlow .icon{width:32px;color:var(--muted)}
+.oldFlow b,.sampleTop b{font:700 31px var(--mono)}
+.workSample{border-radius:27px;overflow:hidden;border:2px solid #474849;box-shadow:0 12px 32px #0004;background:linear-gradient(117deg,#242833,#151720);color:#f7f7f9}
+.sampleTop{gap:24px;padding:22px 36px;font-size:30px;font-weight:600;color:#151617;background:linear-gradient(105deg,#ffdf47,#f1bd27)}
+.samplePost{justify-content:space-between;background:#f3f3f5;color:#17191c;padding:36px 35px 36px 24px}
+.samplePost h3{font:700 38px/1.45 var(--display);text-shadow:none}
+.samplePost p{margin:10px 0 0 14px;color:#54555e;font-size:27px}
+.samplePost .action{align-self:center;font-size:30px;padding:0 24px;gap:12px}
+.inbox{gap:30px;padding:24px 38px}
+.inbox .geoBot{width:127px}
+.inbox b{font-size:36px}
+.inbox strong{font:700 48px var(--num);color:#ffdc43}
+.inbox p{margin-top:6px;font-size:30px;color:#e0e2ef}
+.outcome{border-top:1px solid #ffffff2b;color:#ffdc43;font-size:29px;padding:22px 38px}
+.writeback .eyebrow{margin-bottom:13px}
+.writeback .record{padding:28px 0}
+.writeback .record+.record{border-top:1px solid var(--line)}
+.writeback .record>div{justify-content:space-between}
+.writeback b{font:700 37px var(--display)}
+.writeback code{font:24px var(--mono);color:var(--muted)}
+.writeback p{font-size:31px;color:var(--soft);margin-top:15px}
+.slide:has(.iteration) .instruction{font-size:28px}
+
 </style>
 <style>
 [data-scene="intro"] .chapter-copy h2{font-size:103px}
@@ -999,29 +1026,19 @@ const S=[
   ["boundary","2.6","测试验收",6],
   ["handoff","c3","交接与迭代","divide"],
   ["handMap","3.0","交接四场景"],
-  ["shortDoc","3.1","小项目的一页交接本",-1],
-  ["library","3.1a","打开项目的六份文档",-1],
+  ["library","3.1","首次建档 · 六份交接文档",-1],
   ["boot","3.2","开新窗口先听 AI 复述",-2],
   ["conflict","3.2a","代码和文档对不上",-2],
-  ["discount","3.3","一键补稿会不会重复派单",-3],
-  ["changes","3.3a","改完同步三份记录",-3],
+  ["iteration","3.3","一次迭代 · 从手动派单到一键补稿",-3],
   ["legacy","3.4","给无档老项目补资料",-4],
   ["handoffKit","3.5","四个场景怎么开口",-5],
   ["recall","c4","回顾与团队","divide"],
   ["review","4.0","四个决策"],
   ["team","4.1","四人产研团队"],
-  ["practice","4.2","现场实操","duel"],
   ["summary","5.1","全课关键词","terms"]
 ].map(([id,sec,title,tag])=>({id,sec,title,noteKey:('geo9|'+id),k:typeof tag==='string'?tag:'visual',group:typeof tag==='number'?tag:0}));
 const page=id=>S.findIndex(o=>o.id===id)+1;
 const ROUTE=S.map(o=>[o.sec,o.sec,o.title,o.k==='divide']);
-
-const BOTS=[
- {name:'① 产品经理 Bot',brief:'把模糊的想法问清楚，列出第一版必做与暂缓的功能。'},
- {name:'② 架构排期 Bot',brief:'选一个能维护的方案，再把任务按先后排好。'},
- {name:'③ 开发测试 Bot',brief:'一次做一个功能，说明怎么试，等你验过再继续。'},
- {name:'④ 交接运维 Bot',brief:'收工记下版本变化，开工先读档，核对代码和待办。'}
-];
 
 </script>
 <script>
@@ -1152,7 +1169,7 @@ function geoTotals(questions) {
 
 </script>
 <script>
-const cards = [["聊想法", "你想解决什么问题？", "一句话定位和初步想法", "把想法说出来，回答 AI 的追问，选出最想先做的部分。", "能用一两句话讲清楚给谁做、做什么、解决什么问题。"], ["列需求", "这一版做什么？", "一份需求说明", "圈出必须有的功能，划掉暂时不做的。把含糊的地方说清楚。", "AI 复述的需求和你想的一致，没多加功能，也没漏掉重点。"], ["定框架", "为什么选这个方案？", "一份技术方案", "看方案是否够用、自己能否维护。听不懂就让 AI 打个比方。", "能用自己的话讲清它怎么运行，为什么选它。"], ["排计划", "先做哪件事，做完怎么验？", "一张有先后顺序的任务清单", "检查每项能否单独做完、单独验收。太大就拆，太碎就合并。", "知道先做什么、再做什么，每项都有能亲手验证的标准。"], ["AI 开发", "一次只做一个任务", "能在本机运行的项目和功能代码", "自己启动项目。每做完一项，马上按步骤试一次。", "本机启动无报错，每项功能都亲手验过，结果符合预期。"], ["测试验收", "怎么确认可以交付？", "验收记录、遗留问题和版本说明", "试正常流程和一两种异常情况，再从头走一遍，逐条核对需求。", "每条需求都有结论。哪些没做、有什么影响、怎么运行，都能查到。"]];const tasks = [["聊想法", "一句话项目定位", "我想为谁做什么，帮他解决什么问题？", "先和 AI 聊，再贴上你确认的那句话。"], ["列需求", "第一版需求说明", "谁来用？什么时候用？必须做什么？哪些先不做？", "粘贴需求说明，删掉 AI 擅自添加的功能。"], ["定框架", "技术方案", "用什么做，数据放哪儿，为什么适合你？", "粘贴技术方案，补一句你选它的理由。"], ["排计划", "开发任务清单", "按什么顺序做，每一项怎么验收？", "粘贴任务清单，至少写明第一项怎么验证。"], ["AI 开发", "项目运行截图", "在自己的电脑上打开项目，实际点一次。", "上传运行截图，可补充已经跑通的功能。"], ["测试验收", "验收结果和遗留问题", "正常能用吗？输入异常会怎样？还差什么？", "粘贴验收记录，没做完的请标出来。"], ["首次建档", "交接文档或目录截图", "换一个人，能靠这份说明把项目跑起来吗？", "一页交接和六份文档任选一种，贴正文或目录截图。"], ["开工读取", "新对话里的 AI 复述", "新开窗口，先读档。它说清了现状、规则和待办吗？", "粘贴 AI 的复述，标出你纠正的地方。"], ["迭代更新", "改动和更新记录", "改了什么，怎么验过，哪些文档跟着更新了？", "粘贴这次改动、验证结果和更新的文件名。"], ["老项目补档", "补档结果与待确认事项", "哪些有代码依据？哪些还得问负责人？", "填写补了哪些文档、待确认什么。没有老项目可用练习副本。"]];
+const cards = [["聊想法", "你想解决什么问题？", "一句话定位和初步想法", "把想法说出来，回答 AI 的追问，选出最想先做的部分。", "能用一两句话讲清楚给谁做、做什么、解决什么问题。"], ["列需求", "这一版做什么？", "一份需求说明", "圈出必须有的功能，划掉暂时不做的。把含糊的地方说清楚。", "AI 复述的需求和你想的一致，没多加功能，也没漏掉重点。"], ["定框架", "为什么选这个方案？", "一份技术方案", "看方案是否够用、自己能否维护。听不懂就让 AI 打个比方。", "能用自己的话讲清它怎么运行，为什么选它。"], ["排计划", "先做哪件事，做完怎么验？", "一张有先后顺序的任务清单", "检查每项能否单独做完、单独验收。太大就拆，太碎就合并。", "知道先做什么、再做什么，每项都有能亲手验证的标准。"], ["AI 开发", "一次只做一个任务", "能在本机运行的项目和功能代码", "自己启动项目。每做完一项，马上按步骤试一次。", "本机启动无报错，每项功能都亲手验过，结果符合预期。"], ["测试验收", "怎么确认可以交付？", "验收记录、遗留问题和版本说明", "试正常流程和一两种异常情况，再从头走一遍，逐条核对需求。", "每条需求都有结论。哪些没做、有什么影响、怎么运行，都能查到。"]];const BOTS = [{"name": "① 产品经理 Bot", "hello": "老板好，我是产品经理。告诉我你的想法，我帮你理清需求，列出第一版必做清单。", "example": "我想做个工作台，帮我想清楚先做什么。"}, {"name": "② 架构排期 Bot", "hello": "老板好，我负责架构和排期。把需求发给我，我帮你选方案，排出每一步的开发计划。", "example": "按这份需求，帮我选个好维护的方案，再排个顺序。"}, {"name": "③ 开发测试 Bot", "hello": "老板好，我负责开发和测试。给我一项任务，我把它做成能试用的功能，附上测试结果。", "example": "先做一键补稿，告诉我怎么检查有没有重复派单。"}, {"name": "④ 交接运维 Bot", "hello": "老板好，我负责项目交接。打开项目，告诉我这次改了什么，我帮你更新文档和待办。", "example": "刚验完一键补稿，帮我更新交接资料。"}];const tasks = [["聊想法", "一句话项目定位", "我想为谁做什么，帮他解决什么问题？", "先和 AI 聊，再贴上你确认的那句话。"], ["列需求", "第一版需求说明", "谁来用？什么时候用？必须做什么？哪些先不做？", "粘贴需求说明，删掉 AI 擅自添加的功能。"], ["定框架", "技术方案", "用什么做，数据放哪儿，为什么适合你？", "粘贴技术方案，补一句你选它的理由。"], ["排计划", "开发任务清单", "按什么顺序做，每一项怎么验收？", "粘贴任务清单，至少写明第一项怎么验证。"], ["AI 开发", "项目运行截图", "在自己的电脑上打开项目，实际点一次。", "上传运行截图，可补充已经跑通的功能。"], ["测试验收", "验收结果和遗留问题", "正常能用吗？输入异常会怎样？还差什么？", "粘贴验收记录，没做完的请标出来。"], ["首次建档", "六份交接文档或目录截图", "换一个人，能靠这份说明把项目跑起来吗？", "在 docs/ 建好六份文档。粘贴各份要点，或上传目录截图。"], ["开工读取", "新对话里的 AI 复述", "新开窗口，先读档。它说清了现状、规则和待办吗？", "粘贴 AI 的复述，标出你纠正的地方。"], ["迭代更新", "一次迭代和三份记录", "从手动派单到一键补稿，连点两次再刷新，总管收到几条待办？", "粘贴改动、实测结果和三份文档各自的更新。未通过请写明问题。"], ["老项目补档", "补档结果与待确认事项", "哪些有代码依据？哪些还得问负责人？", "填写补了哪些文档、待确认什么。没有老项目可用练习副本。"]];
 </script>
 <script>
 const pad=n=>String(n).padStart(2,'0');
@@ -1165,7 +1182,7 @@ const desc=['你说出想法，<br>AI 怎么做出网页？','从聊想法、列
 const stepNames=['聊想法','列需求','定框架','排计划','AI 开发','测试验收'];
 const handNames=['首次建档','开工读取','迭代更新','老项目补档'];
 const stepPages=['interview','scope','compare','plan','startup','boundary'].map(page);
-const handPages=['shortDoc','boot','discount','legacy'].map(page);
+const handPages=['library','boot','iteration','legacy'].map(page);
 const h=(t,control='')=>`<div class="titlebar enter"><h2>${t}</h2>${control}</div>`;
 const eyebrow=t=>`<div class="eyebrow">${t}</div>`;
 const byline=(i)=>`style="--i:${i}"`;
@@ -1207,7 +1224,7 @@ function pause(){
  ],3,'前四步')}</div></div>`
 }
 function handMap(){
- const from=[['第一版跑通','建档，写清现状'],['更新到 1.1','同步三份记录'],['老项目没文档','先只读，再补档']];
+ const from=[['第一版跑通','建好六份交接文档'],['更新到 1.1','同步三份记录'],['老项目没文档','先只读，再补档']];
  return h('交接文档，<mark>三种写法，一种读法</mark>')+`<div class="handmap enter2">
  <div class="sources sequence">${from.map(([a,b],i)=>`<button data-go="${handPages[[0,2,3][i]]-1}" ${byline(i)}>${prop(['checklist','write','folder'][i])}<i>${pad([1,3,4][i])}</i><div><p>${a}</p><b>${b}</b></div>${icon('up')}</button>`).join('')}</div>
  ${handWires()}
@@ -1226,29 +1243,17 @@ function review(){
  return h('做一个工作台，<mark>你要拍四次板</mark>')+`<div class="recap sequence">${rows.map(([a,b,c,n],i)=>`<button data-go="${n-1}" ${byline(i)}>${prop(['bulb','calc','journal','gear'][i])}<i>${pad(i+1)}</i><b>${a}</b><p>${b}</p><span>${c}</span>${icon('up')}</button>`).join('')}</div>`;
 }
 function roleDetail(){
- const i=data.bot;
- return `<div class="active-role">${botFace(i)}<div><div class="mono">BOT　${pad(i+1)}　/　角色设定</div><h3>${['把想法整理成需求','比较方案，拆成小任务','逐步开发，逐项验收','收工写文档，开工先读档'][i]}</h3></div></div>
- <p>${BOTS[i].brief}</p><div class="bot-result"><b>交给你</b>${['一句话定位和第一版需求清单','技术方案和有验收标准的任务清单','能运行的产品、测试记录和已知问题','启动说明、版本变化和下一步待办'][i]}</div>`
+ const {name,hello,example}=BOTS[data.bot];
+ return `<div class="active-role">${botFace(data.bot)}<div><div class="mono">创建后的第一句话</div><h3>${name.slice(2)}</h3></div></div>
+ <p>${hello}</p><div class="bot-result"><b>你可以这样说</b>“${example}”</div>`
 }
 function team(){
- return h('四个 Bot，<mark>各管一段</mark>',action('reward','结业领取','up'))+`<div class="layout team">
+ return h('四个 Bot，<mark>先来认识一下</mark>',action('reward','结业领取','up'))+`<div class="layout team">
  <div class="roles sequence">${BOTS.map((b,i)=>`<button data-bot="${i}" aria-pressed="${!i}" ${byline(i)}>${botFace(i)}<div><b>${b.name.slice(2)}</b><p>${['聊想法 · 列需求','定框架 · 排计划','写代码 · 测功能','写交接 · 读文档'][i]}</p></div>${icon('next')}</button>`).join('')}</div>
  <div class="role enter2" id="role">${roleDetail()}</div></div>`;
 }
-function practice(){
- const checklist=[
-  ['bulb','一句话定位','谁在什么场景下，拿到什么结果？'],
-  ['checklist','下一版必做项','选一个改动，先确定要保留的功能。'],
-  ['verify','亲手验收例子','写出一个能亲手复验的例子。']
- ];
- return `<div class="layout practice"><div class="enter">${eyebrow('PART 04　/　现场实操')}<h2>带走你的<br>专属产研团队。</h2>
- <div class="sequence">${['检查学员端的十份作业','领取项目档案和专属团队提示词','把提示词发给 AI，核对四个角色','让产品经理梳理下一版需求'].map((v,i)=>`<p ${byline(i)}><b>${pad(i+1)}</b>${v}</p>`).join('')}</div>
- <div class="practice-actions enter2">${action('reward','结业领取','up')}</div></div>
- <div class="instrument brief-card enter2"><div class="between">${prop('journal')}<div><div class="mono">实战产出物</div><h3>下一版需求清单</h3></div></div>
- <div class="brief-list">${checklist.map(([art,t,p])=>`<div class="brief-row">${prop(art)}<div><b>${t}</b><p>${p}</p></div></div>`).join('')}</div></div></div>`
-}
 function summary(){
- const terms=[['Vibe Coding','你讲业务，AI 写代码。'],['工程方法','动手前，先说清怎么验收。'],['六步工程法','聊想法、列需求、定框架、排计划、开发、测试。'],['测试验收','试异常，走全程，逐条核对需求。'],['Handoff','首次建档，改完同步背景、变化和待办。'],['老项目补档','只读现有文件，先补交接文档。'],['新对话开工','先读档，用三句话复述，确认后再动手。'],['四人团队','产品、架构、开发测试、交接运维。']];
+ const terms=[['Vibe Coding','你讲业务，AI 写代码。'],['工程方法','动手前，先说清怎么验收。'],['六步工程法','聊想法、列需求、定框架、排计划、开发、测试。'],['测试验收','试异常，走全程，逐条核对需求。'],['Handoff','建好六份文档，改完同步变化、约定和待办。'],['老项目补档','只读现有文件，先补交接文档。'],['新对话开工','先读档，用三句话复述，确认后再动手。'],['四人团队','产品、架构、开发测试、交接运维。']];
  return h('全课<mark>关键词</mark>')+`<div class="sum sequence">${terms.map(([a,b],i)=>`<button ${byline(i)} data-go="${page(['examples','simulation','mapSix','boundary','library','legacy','boot','team'][i])-1}">${i===7?botFace(0):prop(['laptop','gear','checklist','camera','journal','folder','key'][i])}<div><b>${a}</b><p>${b}</p></div></button>`).join('')}</div>`
 }
 
@@ -1258,7 +1263,6 @@ window.vcTasks=tasks;
 // 课堂模拟只改变演示状态。
 const controls=(...buttons)=>`<div class="row controls">${buttons.join('')}</div>`;
 const exercise=i=>`<button class="action" data-exercise="${i}"><span class="vc-time-art"></span>课堂作业　3 分钟</button>`;
-const promptBtn=id=>exercise(({15:6,10:6,11:7,12:8,13:8,14:9})[id]);
 const lab=(key,initial=0)=>data.lab[key]??initial;
 const keyBtn=(key,v,label,cls='',extra='')=>`<button class="${cls}" data-lab="${key}" data-value="${v}" aria-pressed="${lab(key,key==='doc'?1:0)===v}" ${extra}>${label}</button>`;
 const dial=(key,labels)=>`<div class="modes switches">${labels.map((s,i)=>keyBtn(key,i,s)).join('')}</div>`;
@@ -1288,46 +1292,35 @@ function stepCard(i){
  <div class="lessonGrid"><div class="stepFacts enter2">${rows.map(([label,text],j)=>`<div><i>${pad(j+1)}</i><div><b>${label}</b><p>${text}</p></div></div>`).join('')}</div>
  <aside class="taskVisual enter3">${objectArt(i)}<small>本次提交</small><h3>${tasks[i][1]}</h3></aside></div>`
 }
-function board(key,title,script,states,tip){
+function board(key,title,task,states,tip){
  const i=lab(key),[label,result,advice]=states[i];
  const qs=[{records:[{result:'出现'}]},{records:[{result:'出现'}]},{records:result?[{result}]:[]}];
  const totals=geoTotals(qs);
- return h(title,promptBtn(script))+`<div class="layout boot enter2">
+ return h(title,exercise(task))+`<div class="layout boot enter2">
  <div class="geoCase"><div class="exampleNav">${states.map(([t],j)=>keyBtn(key,j,t)).join('')}</div>
  <h3>${label}</h3><p>${advice}</p></div>
  <div class="instrument geoReport"><b>已发布作品　/　模拟记录</b><div>${Object.entries(totals).filter(([,v],j)=>j<3||v).map(([k,v])=>`<span>${k} <strong>${v}</strong></span>`).join('')}</div>
  ${qs.map((q,j)=>`<p>${['作品 A','作品 B','作品 C'][j]}<b>${geoStatus(q.records)}</b></p>`).join('')}</div></div>`+guide('亲手核对',tip)
 }
-function shortDoc(){
- return `<div class="layout docs enter2">${paper('HANDOFF.md',[
- ['现在能做什么','管理任务、已发布作品和复测排名。'],
- ['从哪里打开','双击 index.html，统计在 rules.js。'],
- ['已经确认的规则','未实测记待测，作品统计每件作品只算一次。'],
- ['下次从哪里接','下一版给未出现的题加一键补稿。']],2)}
- <div class="col">${eyebrow('01　/　首次建档　·　0 → 1')}<h2>小项目，<br><mark>一页就能交接。</mark></h2>
- <blockquote>“别把聊天记录抄一遍。写清怎么跑、哪条问题验过了、还有什么没做。”</blockquote>
- ${promptBtn(15)}<p class="small">多人长期维护时，可以把这些内容拆进 docs 文件夹。</p></div></div>`
-}
-
 const folders=[
- ['README','怎么启动','laptop','新同事怎样打开？','双击 index.html。先用课堂样例试一次，再切到我的记录。','能查到作品的历史排名吗？'],
- ['PROJECT_CONTEXT','背景与约定','journal','什么规则不能改？','没有记录就是待测。按时间取最新，同时刻取最后录入。','两个结果都在，作品统计算几条？'],
+ ['README','怎么启动','laptop','新同事怎样打开？','双击 index.html。先用课堂样例试一次，再切到我的记录。','照着说明，能打开作品表吗？'],
+ ['PROJECT_CONTEXT','背景与约定','journal','什么规则不能改？','没查过就标「待测」。查过多次，只看最近一次的结果。','一篇文章查了两次，算几篇作品？'],
  ['ARCHITECTURE','结构和流程','layers','统计在哪儿算？','app.js 管录入，rules.js 选最新记录、计算作品统计。','改作品统计规则，该先查哪里？'],
- ['ROADMAP','未来计划','calendar','接下来做什么？','当前手工登记。计划给未出现的题加一键补稿。','计划有没有写成已完成？'],
+ ['ROADMAP','未来计划','calendar','接下来做什么？','当前手工登记。计划给未出现的作品加一键补稿。','计划有没有写成已完成？'],
  ['CHANGELOG','版本变化','write','V1.0 交了什么？','能存稿件和复测、查看作品统计、导出备份。','回头能查到旧版功能吗？'],
- ['TODO','待办事项','checklist','下次先问什么？','同一题连点两次补稿，要派几份？','哪些规则还要找老板确认？']
+ ['TODO','待办事项','checklist','下次先问什么？','同一篇文章连点两次补稿，要派几份？','哪些规则还要找老板确认？']
 ];
 function library(){
  const i=lab('doc',1),r=folders[i];
- return h('长期维护，<mark>把六份文档放进 docs</mark>',promptBtn(10))+`<div class="layout library enter2"><div class="files">
+ return h('首次交接，<mark>在 docs 里建好六份文档</mark>',exercise(6))+`<div class="layout library enter2"><div class="files">
  ${folders.map(([name,t,art],j)=>keyBtn('doc',j,`${prop(art)}<code>${name}.md</code><span>${t}</span>`)).join('')}</div>
  <div class="col excerpt">${eyebrow('docs/　·　'+r[0]+'.md')}<h3>${r[3]}</h3>
  <p class="lead">${r[4]}</p><div class="testline">${prop('verify')}<span>${r[5]}</span></div>
- <p class="small">课堂样例节选　/　点左侧文件查看</p></div></div>`
+ <p class="small">点左侧文件看样例。交接时，把整个项目目录交给下一位。</p></div></div>`
 }
 function boot(){
  const i=lab('boot');
- return h('换个对话，<mark>先听 AI 复述</mark>',promptBtn(11))+`<div class="layout boot labtalk enter2">
+ return h('换个对话，<mark>先听 AI 复述</mark>',exercise(7))+`<div class="layout boot labtalk enter2">
  ${choices('boot',[['folder','读档，暂不修改','先读 docs，再对照最新代码。'],['journal','用三句话复述','做到了哪？规则在哪？还差什么？'],['key','我确认后再动手','一次只给一个新任务。']])}
  ${assistant(3,'交接助手　/　新对话模拟',[
  '我会先读项目文档，<br>再查实际代码和待办。<br><mark>先不修改任何文件。</mark>',
@@ -1336,36 +1329,43 @@ function boot(){
  ][i])}</div>${guide('开工前','普通聊天窗口看不到电脑里的文件。用能打开项目的工具，或贴入相关内容。')}`
 }
 function conflict(){
- return board('mismatch','交接本和代码，<mark>谁写错了？</mark>',11,[
+ return board('mismatch','交接本和代码，<mark>谁写错了？</mark>',7,[
  ['查旧文档','未出现','假设旧文档说：没查也算未出现。先别动手，找到真实需求。'],
  ['查代码','','实际逻辑：没有记录就显示待测。请老板确认哪条才对。'],
  ['听老板的','','需求确认是待测。修正过期文档，用同一组记录重新核验。']
  ],'左侧提出假设，右侧演示会得到什么结果。证据不全，先标待确认。')
 }
-function discount(){
- const n=lab('dispatch');
- return h('一键补稿，<mark>连点会派两份吗？</mark>',promptBtn(12))+`<div class="layout boot enter2"><div class="geoCase">${eyebrow('V1.0 → V1.1　/　交互示意')}<h3>只给未出现的题派活</h3><p>同一问题只留一条未完成任务。<br>旧稿件和复测证据必须保留。</p>
- ${cycle('dispatch',4,['模拟补录未出现','一键补稿','再点一次','重新演示'][n])}</div>
- <div class="instrument geoReport"><b>作品 C</b><div>${robot(0)}<span>补稿任务 <strong>${n>1?1:0}</strong></span></div><p>最新结果<b>${n?'未出现':'待测'}</b></p><p>${['先复测，暂不能派单。','已留证据，可以交给总管。','已派给总管，补充作品内容。','已有待办，未重复创建。'][n]}</p></div></div>`+guide('新窗口实操','请在项目副本中实现。刷新后仍只有一条任务，作品统计数字也不能变。')
-}
-const updates=[
- ['CHANGELOG','版本变化','write','V1.0 支持任务流转和复测登记。','V1.1 增加一键补稿，连点不重派。','追加变化，保留旧版记录。'],
- ['PROJECT_CONTEXT','业务约定','lock','没有复测记录，显示待测。','只有最新结果未出现才可派单，同题只留一条未完成任务。','保留旧规则，写清新条件。'],
- ['TODO','剩余待办','checklist','□　给未出现的问题加一键补稿。','✓　补稿已验收。<br>□　确认是否需要多平台稿件。','做完的划掉，没解决的继续留着。']
-];
-function changes(){
- const i=lab('update'),r=updates[i];
- return h('这次改完，<mark>哪三份要同步？</mark>',promptBtn(13))+`<div class="layout boot deltaDocs enter2">
- ${choices('update',updates.map(([n,t,a])=>[a,t,n+'.md']))}
- <div class="revision"><div><i>V1.0　/　原文</i><p>${r[3]}</p></div><div><i>V1.1　/　更新</i><p>${r[4]}</p></div><b>${r[5]}</b></div></div>
- ${guide('收工核对','先看实际改动。其他文档如果已经过时，也要一起更正。')}`
+function iteration(){
+ const n=lab('rewrite'),sent=n>0;
+ const records=[
+  ['CHANGELOG','改了什么','V1.1 新增「一键补稿」。'],
+  ['PROJECT_CONTEXT','定下什么规则','只给未出现的作品派单。有待办就不重派。'],
+  ['TODO','接下来做什么','补稿功能已验收，下一步复测新稿。']
+ ];
+ return h('从手动派单到<mark>一键补稿</mark>',exercise(8))+`
+ <div class="layout iteration enter2">
+  <div class="dispatchDemo">
+   <div class="oldFlow"><b>V1.0</b>复制标题 ${icon('next')} 新建任务 ${icon('next')} 指派总管</div>
+   <div class="workSample">
+    <div class="sampleTop"><b>V1.1</b> GEO 工作台　/　已发布作品</div>
+    <div class="samplePost"><div><h3>《容易忽略的五个细节》</h3><p>豆包复测　·　回答中未出现这篇文章</p></div>
+    ${keyBtn('rewrite',n===2?0:n+1,['一键补稿','再点一次','重新演示'][n]+icon(n===2?'redo':'next'),'action')}</div>
+    <div class="inbox">${robot(0)}<div><b>总管的补稿待办 <strong>${sent?1:0}</strong> 条</b>
+    <p aria-live="polite">${sent?'补写《容易忽略的五个细节》':'还没有补稿任务'}</p></div></div>
+    <div class="outcome">${['点一下「一键补稿」，看看总管收到了什么。','已派给总管。再点一次，会多一条吗？','仍是 1 条。原文和两次复测记录都还在。'][n]}</div>
+   </div>
+  </div>
+  <div class="writeback">${eyebrow('验收后　/　更新三份文档')}
+   ${records.map(([file,label,example])=>`<div class="record"><div><b>${label}</b><code>${file}.md</code></div><p>${example}</p></div>`).join('')}
+  </div>
+ </div>`+guide('在副本里试','连点两次，刷新后仍只有一条待办。核对原文和复测记录，再提交改动、验收结果和三份文档的更新。')
 }
 function handoffKit(){
- const rows=[['journal','第一次收工','先读代码，写清怎么启动、哪些规则已经确认。',10],['key','新对话开工','读档后对照代码，复述现状、规则和待办，等我确认。',11],['write','迭代后收工','对照实际改动，同步版本变化、项目约定和待办。',13],['folder','老项目补档','先查现有文件和历史。找不到证据的地方写“待确认”。',14]];
- return h('下一次，<mark>你该从哪句开始？</mark>',action('class','课堂进度','plan'))+`<div class="recap kit sequence">${rows.map(([art,t,copy,j],i)=>`<button data-exercise="${[6,7,8,9][i]}" ${byline(i)}>${prop(art)}<i>${pad(i+1)}</i><b>${t}</b><p>${copy}</p>${icon('chat')}</button>`).join('')}</div>
+ const rows=[['journal','第一次收工','核对代码，在 docs 里建好六份文档，写清启动方法和关键规则。'],['key','新对话开工','读档后对照代码，复述现状、规则和待办，等我确认。'],['write','迭代更新','只改一项，亲手验过，再同步版本变化、项目约定和待办。'],['folder','老项目补档','先查现有文件和历史。找不到证据的地方写“待确认”。']];
+ return h('下一次，<mark>你该从哪句开始？</mark>',action('class','课堂进度','plan'))+`<div class="recap kit sequence">${rows.map(([art,t,copy],i)=>`<button data-exercise="${[6,7,8,9][i]}" ${byline(i)}>${prop(art)}<i>${pad(i+1)}</i><b>${t}</b><p>${copy}</p>${icon('chat')}</button>`).join('')}</div>
  ${guide('随堂练习','在学员端下载练习副本，试着给未出现的作品加一键补稿。')}`
 }
-const sceneFns={cover,agenda,intro:()=>chapter(0),examples,simulation,engineering:()=>chapter(1),geo,mapSix,pause,handoff:()=>chapter(2),handMap,shortDoc,library,boot,conflict,discount,changes,legacy,handoffKit,recall:()=>chapter(3),review,team,practice,summary};
+const sceneFns={cover,agenda,intro:()=>chapter(0),examples,simulation,engineering:()=>chapter(1),geo,mapSix,pause,handoff:()=>chapter(2),handMap,library,boot,conflict,iteration,legacy,handoffKit,recall:()=>chapter(3),review,team,summary};
 const renders=S.map(o=>o.group>0?()=>stepCard(o.group-1):sceneFns[o.id]);
 
 </script>
@@ -1403,7 +1403,7 @@ function context(n){
   const steps=o.group>0,labels=steps?stepNames:handNames,links=steps?stepPages:handPages;
   return `<div class="backline">${jump(page(steps?'mapSix':'handMap'),icon('prev')+(steps?'六步全景':'交接全景'))}${labels.map((t,i)=>jump(links[i],`<i>${pad(i+1)}</i>${t}`,Math.abs(o.group)===i+1?'selected':'')).join('')}</div>`
  }
- return `<b>PART ${pad(k+1)}</b><span></span>${jump(starts[k],parts[k])}${o.id==='practice'?jump(page('team'),'← 返回角色设定'):''}`
+ return `<b>PART ${pad(k+1)}</b><span></span>${jump(starts[k],parts[k])}`
 }
 let ac;
 function playTone(){
@@ -1415,7 +1415,7 @@ function show(n){
  if(document.activeElement?.id==='pieces')document.activeElement.blur();
  const prevSlide=slides[cur];
  if(prevSlide)prevSlide.classList.remove('on');
- cur=n;slides[n].classList.add('on');stage.classList.toggle('sun',S[n].id==='practice');
+ cur=n;slides[n].classList.add('on');
  $('#pg').innerHTML=`<b>${pad(n+1)}</b> / ${slides.length}`;
  $('#b-prev').disabled=n===0;$('#b-next').disabled=n===slides.length-1;
  $('#context').innerHTML=context(n+1);$('#prog i').style.transform='scaleX('+((n+1)/slides.length)+')';
@@ -1584,6 +1584,6 @@ show(getHash());
     w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><title>讲师小窗</title><body></body>');w.document.close();build(w)};
   setInterval(render,250)})();
 </script>
-<link rel="stylesheet" href="classroom.css?v=ea887ccce696"><script src="classroom-qr.js?v=cb3b554e0282"></script><script src="cloud.js?v=889c129e7053"></script><script src="teacher.js?v=1de789d118f1"></script>
+<link rel="stylesheet" href="classroom.css?v=ea887ccce696"><script src="classroom-qr.js?v=cb3b554e0282"></script><script src="cloud.js?v=889c129e7053"></script><script src="teacher.js?v=b5b42b76344e"></script>
 </body>
 </html>
