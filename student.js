@@ -7,6 +7,13 @@ if(window.VC){
  $('[name=pin]').required=true;
  if(VC.pin)$('[name=pin]').value=VC.pin;
 }
+const authSync=$('#auth-sync-label');
+if(authSync){
+ const txt=authSync.querySelector('span');
+ if(location.protocol==='file:'){authSync.classList.add('offline');if(txt)txt.textContent='请扫码进入线上课堂'}
+ else if(window.VC){if(txt)txt.textContent=window.VC.demo?'云端彩排课堂已就绪':'云端课堂已就绪'}
+ else{if(txt)txt.textContent='局域网课堂已就绪'}
+}
 let user=JSON.parse(storage.getItem('vc-user')||'null'),state,work={},idx=0,offset=0,revision=0,record={},pending=false,notice;
 function say(t){const el=$('output');el.textContent=t;el.hidden=false;clearTimeout(notice);notice=setTimeout(()=>el.hidden=true,3000)}
 async function request(path,data={},key=user?.token){
@@ -16,10 +23,13 @@ async function request(path,data={},key=user?.token){
 }
 function popup(html){$('#detail').innerHTML=html;$('dialog').showModal()}
 $('#close').onclick=()=>$('dialog').close();
-$('#account').onclick=()=>{
- popup(`<h2>${esc(user.name)} · ${user.no}</h2><p>换设备时，输入同一学号、姓名和下方换机码。请保管好换机码，不要发到群里。</p><b>${user.token}</b><p>草稿只存在当前浏览器。退出前请记下换机码，重新登录时需要填写。</p><button id="exit">退出本机登录</button>`);
+function openAccountModal(){
+ if(!user)return;
+ popup(`<h2>#${user.no} · ${esc(user.name)}</h2><p>换设备时，输入同一学号、姓名和下方换机码。请保管好换机码，不要发到群里。</p><b>${user.token}</b><p>草稿只存在当前浏览器。退出前请记下换机码，重新登录时需要填写。</p><button id="exit">退出本机登录</button>`);
  $('#exit').onclick=()=>{storage.removeItem('vc-user');storage.removeItem('vc-id-'+Number(user.no));location.reload()}
-};
+}
+$('#account').onclick=openAccountModal;
+if($('#btn-switch'))$('#btn-switch').onclick=openAccountModal;
 const open=i=>state.room.open[i],done=i=>!!state.done[i];
 const key=i=>'vc-'+user.token+'-'+i;
 const draft=i=>JSON.parse(storage.getItem(key(i))||'null');
@@ -42,9 +52,11 @@ function nav(){
  $('#steps').hidden=start===10;
  $('#steps').style.setProperty('--count',end-start);
  $('#steps').innerHTML=state.tasks.map(([t],i)=>i<start||i>=end?'':`<button data-step="${i}" class="${done(i)?'done':''}" aria-current="${i===idx}"><i>${done(i)?'✓':pad(i+1)}</i><div>${t}<small>${status(i)}</small></div></button>`).join('');
- const current=state.room.current,follow=$('#follow'),final=state.room.final&&n===10;
- follow.hidden=final?idx===10:!open(current)||current===idx;
- follow.textContent=final?'十份作业已交齐，去领取 →':'老师已开放「'+state.tasks[current][0]+'」　→';
+ const current=state.room.current,follow=$('#follow'),wrap=$('#follow-wrap'),final=state.room.final&&n===10;
+ const showBanner=final?idx!==10:open(current)&&current!==idx;
+ if(wrap)wrap.hidden=!showBanner;
+ follow.hidden=!showBanner;
+ follow.textContent=final?'🎁 十份作业已交齐，老师已开放领取专属团队 →':'✨ 老师已开放「'+state.tasks[current][0]+'」，点击前往 →';
  follow.onclick=()=>go(final?10:current);
 }
 $('#desk').onclick=e=>{const b=e.target.closest('[data-step]');if(b&&Number(b.dataset.step)!==idx)go(+b.dataset.step)};
@@ -217,18 +229,22 @@ async function poll(){
   }
   const next=fresh.room.current,follow=next!==state.room.current&&fresh.room.open[next]&&idx<10&&next>idx&&(!open(idx)||done(idx))&&!draft(idx)&&!$('dialog').open&&document.activeElement?.id!=='body';
   const menu=updated||JSON.stringify(state.room)!==JSON.stringify(fresh.room);
-  state=fresh;offset=fresh.now-Date.now();$('#connection').textContent='云端已连接';$('#connection').classList.remove('offline');
+  state=fresh;offset=fresh.now-Date.now();
+  const connTxt=$('#connection b');if(connTxt)connTxt.textContent='实时同步';
+  $('#connection').classList.remove('offline');
   if(follow){go(next);return}
   if(changed||updated)draw();else if(menu)nav();
   if($('#help'))$('#help').textContent=state.help===idx?'撤回求助':'我遇到困难'
- }catch{$('#connection').textContent='重连中';$('#connection').classList.add('offline')}
+ }catch{const connTxt=$('#connection b');if(connTxt)connTxt.textContent='重连中';$('#connection').classList.add('offline')}
 }
 async function enter(){
  const [status,info]=await Promise.all([request('status',{i:0}),request('mine')]);
  if(window.VC?.pin)history.replaceState(null,'',location.pathname+location.search);
  state=status;work=info.work;offset=status.now-Date.now();
  $('#entry').hidden=true;$('#desk').hidden=false;$('#account').hidden=false;
- $('#account').textContent=user.no+' '+user.name;$('#connection').textContent='云端已连接';$('#connection').classList.remove('offline');
+ if($('#me-title'))$('#me-title').textContent='#'+user.no+' · '+user.name;
+ const connTxt=$('#connection b');if(connTxt)connTxt.textContent='实时同步';
+ $('#connection').classList.remove('offline');
  const last=storage.getItem(key('last'));
  go(last==null?state.room.current:Number(last));
  setInterval(poll,2500);addEventListener('focus',poll)

@@ -1,24 +1,37 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>学员实战台 · DAY 09 Vibe Coding</title><link rel="stylesheet" href="student.css?v=7374e9f70b1a"><link rel="stylesheet" href="icons.css?v=d8aa2b515e9d"></head>
+<title>学员实战台 · DAY 09 Vibe Coding</title><link rel="stylesheet" href="student.css?v=c43ca6e52dea"><link rel="stylesheet" href="icons.css?v=d8aa2b515e9d"></head>
 <body>
 <main id="entry">
  <form id="join">
-  <div class="row"><img class="brand" src="media/brand/qieman-logo.png" alt="且曼学院 AI"><small>DAY 09　 /　 VIBE CODING</small></div>
+  <div class="row"><img class="brand" src="media/brand/qieman-logo.png" alt="且曼学院 AI"><small class="edition-pill">DAY 09 · VIBE CODING 实战台</small></div>
   <div class="welcome"><img src="media/objects/engineer.png" alt=""><div><h1>创建你的<b>项目档案</b></h1><p>用六步做出第一版，再练习交接与迭代。交齐十份作业，领取项目档案和四人 AI 产研团队。</p></div></div>
-  <div class="pair"><label>学号<input name="no" maxlength="2" required inputmode="numeric" pattern="[0-9]{1,2}" placeholder="例如 01"></label>
-  <label>姓名<input name="name" maxlength="24" required placeholder="填写你的姓名"></label></div>
-  <label id="pinRow" hidden>课堂密码<input name="pin" type="password" autocomplete="off" maxlength="24" placeholder="请输入老师公布的学员密码"></label>
+  <div class="pair"><label>01 · 学号<input name="no" maxlength="2" required inputmode="numeric" pattern="[0-9]{1,2}" placeholder="例如 01"></label>
+  <label>02 · 姓名<input name="name" maxlength="24" required placeholder="填写你的姓名"></label></div>
+  <label id="pinRow" hidden>03 · 课堂密码<input name="pin" type="password" autocomplete="off" maxlength="24" placeholder="请输入老师公布的学员密码"></label>
   <button class="gold">进入课堂实战台　→</button><p id="error" role="alert"></p>
-  <details id="resume"><summary>换设备续做</summary><p>在原设备上点击右上角的名字，查看换机码。</p><input name="code" aria-label="换机码" placeholder="填写原设备的换机码" autocomplete="off"></details>
+  <details id="resume"><summary>换设备续做</summary><p>在原设备上点击左上角的名字，查看换机码。</p><input name="code" aria-label="换机码" placeholder="填写原设备的换机码" autocomplete="off"></details>
+  <footer class="auth-foot"><span id="auth-sync-label" class="sync-pill"><i class="dot"></i><span>正在连接云端课堂…</span></span></footer>
  </form>
 </main>
 <main id="desk" hidden>
- <header class="row"><img class="brand" src="media/brand/qieman-logo.png" alt="且曼学院 AI"><strong>DAY 09　<span>Vibe Coding 实战台</span></strong><span id="connection" role="status"></span><button id="account" hidden></button></header>
- <nav id="modules" aria-label="课程模块"></nav>
+ <header class="desk-top">
+  <div class="desk-top-inner">
+   <button type="button" id="account" class="identity" title="点击查看换机码或退出登录" hidden>
+    <img class="brand" src="media/brand/qieman-logo.png" alt="且曼学院 AI">
+    <span class="id-text"><strong id="me-title">#01 · 学员</strong><span>DAY 09 · Vibe Coding 实战台</span></span>
+   </button>
+   <div class="desk-right">
+    <span id="connection" class="sync-pill" role="status"><i class="dot"></i><b>实时同步</b></span>
+    <button type="button" id="btn-switch" class="ghost-sm">换机 / 切换</button>
+   </div>
+  </div>
+  <nav id="modules" aria-label="课程模块"></nav>
+ </header>
+ <div id="follow-wrap" hidden><button type="button" id="follow"></button></div>
  <nav id="steps" aria-label="本模块练习"></nav>
- <section id="lesson"><button hidden id="follow"></button><div id="content"></div></section>
+ <section id="lesson"><div id="content"></div></section>
 </main>
 <dialog><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
 <output hidden role="status"></output>
-<script src="cloud.js?v=889c129e7053"></script><script src="student.js?v=2b9fe0a0d7f4"></script></body></html>
+<script src="cloud.js?v=889c129e7053"></script><script src="student.js?v=530e906bf25b"></script></body></html>
