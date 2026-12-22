@@ -19,6 +19,8 @@ const roster=[
  ['12','张宇','自媒体博主'],
  ['13','闵勇','品牌咨询、创意策划'],
  ['14','马强','摄影、传统拍摄'],
+ ['15','占位1','备用体验位'],
+ ['16','占位2','备用体验位'],
 ];
 const form=$('#join'),pinInput=$('#class-pin');
 $('#name-grid').innerHTML=roster.map(([no,name,industry])=>`
