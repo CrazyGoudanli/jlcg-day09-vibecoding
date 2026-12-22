@@ -157,8 +157,8 @@
  window.classroomOpen=({index,tab:from}={})=>{
   if(!panel.open)panel.showModal();panel.scrollTop=0;
   const page=presenter?.page()||Number(document.querySelector('.slide.on')?.id.slice(1));
-  idx=index??({9:0,10:1,11:2,12:3,14:4,15:5,18:6,19:7,20:7,21:8,22:9}[page]??snap?.room.current??0);
-  tab=from==='qr'?'qr':from==='reward'?'reward':from==='class'?'wall':index!=null?'practice':page<=8?'qr':'wall';
+  idx=index??({10:0,11:1,12:2,13:3,15:4,16:5,19:6,20:7,21:7,22:8,23:9}[page]??snap?.room.current??0);
+  tab=from==='qr'?'qr':from==='reward'?'reward':from==='class'?'wall':index!=null?'practice':page<=9?'qr':'wall';
 
   if(location.protocol==='file:'){layout('<h2>离线放映</h2><p>使用双端课堂，请打开 <a href="https://crazygoudanli.github.io/jlcg-day09-vibecoding/presenter.html" target="_blank" rel="noopener">线上讲师端 ↗</a></p>');return}
   if(snap){draw();refresh();return}

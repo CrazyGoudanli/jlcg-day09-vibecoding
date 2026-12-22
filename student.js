@@ -127,6 +127,9 @@ async function draw(){
  ${i>=6?'<a href="practice.zip" download="GEO工作台练习副本.zip">没有项目？下载练习副本 ↓</a>':''}
  ${i!==9&&textContext(i)?'<details><summary>已带入前面提交的成果</summary><div class="text">'+esc(textContext(i))+'</div></details>':''}
  <div id="prompts">正在获取本步提示词…</div>
+ ${i===1||i===5?`<details class="clipExample"><summary>课堂案例 · 选好封面就能发吗？</summary>
+ <p>${i===1?'把“别乱发”写清楚。选完封面，停在「待确认发布」。只有本人确认平台和时间后，才能排期。':'试两次。只选封面，排期应为空。确认视频号明天 10 点后，只能出现这一条排期。两次都不立即发布。'}</p>
+ <a href="https://crazygoudanli.github.io/video-clip-sop/#how" target="_blank" rel="noopener">看百搭剪辑官网演示 ↗</a></details>`:''}
  ${i===8?`<div class="rewrite-demo"><b>课堂演示 · 一键补稿</b>
  <p>《容易忽略的五个细节》<br>豆包复测未出现</p>
  <div><span aria-live="polite" id="inboxCount">总管待办 0 条</span>${btn('tryRewrite','一键补稿')}</div>

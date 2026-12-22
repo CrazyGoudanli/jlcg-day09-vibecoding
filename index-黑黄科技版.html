@@ -967,6 +967,45 @@ h3{font-size:44px}
 .revision-4 .camp-cta{width:350px}
 
 </style>
+<style>
+/* 两场录像各占一行，切点对应候选数量，不表示真实时码。 */
+.clipStory,.clipDecision{grid-template-columns:960px 1fr;gap:100px}
+.clipConsole{background:linear-gradient(140deg,#28282a,#111113) padding-box,var(--rim) border-box;color:#f6f6f3;border:4px solid transparent;box-shadow:inset 0 0 0 4px #0b0b0b,0 13px 0 #171719,0 27px 45px #0003;border-radius:39px;padding:22px 45px 42px}
+.clipBar,.clipTrack>div:first-child,.clipButtons,.clipProof,.clipProof li{display:flex;align-items:center}
+.clipBar{border-bottom:1px solid #fff2;gap:20px;padding-bottom:12px}
+.clipBar .prop{width:91px}
+.clipBar b{font:700 38px var(--display)}
+.clipBar>span:last-child{margin-left:auto;color:#ffd344;font-size:26px}
+.clipTrack{margin-top:29px}
+.clipTrack em{margin-left:auto;font-size:27px;color:#c9c9cd}
+.clipFilm{display:flex;gap:7px;margin-top:15px;background:#080809;border-radius:9px;padding:5px}
+.clipFilm>div{display:flex;align-items:center;flex:1;height:88px;border:1px solid #68696e;border-radius:5px;background:linear-gradient(#3c3e43,#26272b);padding:9px 6px;gap:3px}
+.clipFilm i{flex:1;background:#c4c4c6;border-radius:3px}
+.clipFilm.cut>div{border-color:#ffcf45;background:linear-gradient(#66501f,#362208)}
+.clipFilm.cut i{background:#ffda50}
+.clipAnswer h3{font-size:76px;margin:35px 0 24px}
+.clipAnswer h3 mark{font:700 130px/1 var(--num);letter-spacing:-.06em}
+.clipAnswer p{font-size:35px;line-height:1.6;color:var(--soft)}
+.clipButtons{gap:36px;margin-top:45px}
+.clipReset{font-size:28px;color:var(--muted);padding:13px}
+.clipReset:hover{color:var(--gold)}
+.clipProof{gap:75px}
+.clipPoster{width:438px;height:550px;position:relative;isolation:isolate;overflow:hidden;border-radius:22px;box-shadow:0 12px 32px #0004;color:white;padding:35px 36px;background:radial-gradient(ellipse at 80% 98%,#b77408,transparent 50%),linear-gradient(132deg,#242526,#080809 70%);border:2px solid #fff3}
+.clipPoster small{font:600 22px var(--num);color:#dedbd2;letter-spacing:2px}
+.clipPoster>div{font:700 68px/1.14 var(--display);margin-top:18px}
+.clipPoster mark{color:#ffda19}
+.clipPoster .prop{position:absolute;width:234px;height:234px;right:6px;bottom:-2px;z-index:-1;transform:rotate(-9deg)}
+.clipProof ol{margin:0;padding:0}
+.clipProof li{gap:28px;position:relative;padding:16px 0}
+.clipProof li:not(.last):after{content:'';position:absolute;left:31px;top:70%;height:62%;width:2px;background:var(--line)}
+.clipProof li span{display:grid;place-items:center;width:64px;height:64px;border:2px solid var(--line);border-radius:50%;color:var(--soft)}
+.clipProof li .icon{width:35px;height:35px}
+.clipProof li b{font:700 38px var(--display)}
+.clipProof li p{font-size:28px;color:var(--muted);margin-top:4px}
+.clipProof li.last b,.clipProof li.last p{color:var(--gold)}
+.clipProof li.last span{background:var(--enamel);border-color:#ffc52c;color:#181514}
+
+</style>
 <link rel="stylesheet" href="icons.css?v=d8aa2b515e9d">
 </head>
 <body>
@@ -1008,6 +1047,7 @@ const S=[
   ["examples","1.1","什么是 Vibe Coding？"],
   ["simulation","1.2","为什么网页越改越乱？"],
   ["geo","1.3","昨天的 GEO，今天怎么管"],
+  ["clipCase","1.4","百搭剪辑 · 哪一步要人确认？"],
   ["engineering","c2","六步工程法","divide"],
   ["mapSix","2.0","六步全景图"],
   ["interview","2.1","聊想法",1],
@@ -1238,6 +1278,53 @@ function summary(){
 
 </script>
 <script>
+// 前两幕复述本机选片记录。之后仅演示授权规则，不接入剪辑或发布服务。
+function clipCase(){
+ const phase=lab('clipCase'),picked=phase>0,scheduled=phase===4;
+ const demo='<a class="action ghost deskLink" href="https://crazygoudanli.github.io/video-clip-sop/#how" target="_blank" rel="noopener">官网演示'+icon('up')+'</a>';
+ const advance=cycle('clipCase',5,['看选片结果','拿一条试试','看发布状态','模拟确认排期'][phase]);
+ const reset=phase>0&&!scheduled?keyBtn('clipCase',0,'重来','clipReset'):'';
+ const buttons=`<div class="clipButtons">${advance}${reset}</div>`;
+ if(phase<2){
+  const track=i=>`<div class="clipTrack">
+   <div><b>第${i?'二':'一'}场直播</b><em>${picked?'9 条候选':'整场录像'}</em></div>
+   <div class="clipFilm ${picked?'cut':''}" aria-hidden="true">${range(picked?9:1).map((j)=>`<div>${range(picked?10:108).map(k=>`<i style="height:${Math.round(14+78*Math.abs(Math.sin((k+j*10+i*29)*1.74)*Math.cos(k*.23+j+i)))}%"></i>`).join('')}</div>`).join('')}</div>
+  </div>`;
+  return h('两场直播，AI 挑出<mark>多少段？</mark>',demo)+`
+   <div class="layout clipStory enter2">
+    <div class="clipConsole">
+     <div class="clipBar">${prop('camera')}<b>百搭剪辑</b><span>本机试跑</span></div>
+     ${track(0)}${track(1)}
+    </div>
+    <div class="clipAnswer" aria-live="polite">
+     ${eyebrow('原片共 4 小时 19 分钟')}
+     <h3><mark>${picked?'18':'?'}</mark> 条候选</h3>
+     <p>${picked?'两场各挑了 9 段。<br>还得由人决定，哪几段值得剪。':'要做短视频，得先把这四个多小时<br>从头到尾再看一遍吗？'}</p>
+     ${buttons}
+    </div>
+   </div>`+guide('本次试跑','AI 把录音转成文字，按话题找出值得剪的片段。波形为示意。')
+ }
+ const steps=[['挑片段','选中这段话'],['看成片','内容已核对'],['选封面','封面已选好'],['确认发布',scheduled?'已确认定时':phase===2?'？':'等你确认']];
+ const headline=['封面选好了，<mark>就能发吗？</mark>','选好封面，<mark>还得等授权。</mark>','确认后，<mark>只安排定时发布。</mark>'][phase-2];
+ return h(headline,demo)+`
+  <div class="layout clipDecision enter2">
+   <div class="clipProof">
+    <div class="clipPoster"><small>百搭剪辑　/　模拟封面</small>
+     <div>永远别做<br><mark>全自动</mark><br>AI 工作流</div>${botFace(2)}
+    </div>
+    <ol>${steps.map(([t,s],i)=>`<li class="${i===3?'last':''}"><span>${i<3||scheduled?icon('check'):icon('lock')}</span><div><b>${t}</b><p>${s}</p></div></li>`).join('')}</ol>
+   </div>
+   <div class="clipAnswer" aria-live="polite">
+    ${eyebrow('课堂模拟　/　不会真实发布')}
+    <h3>${['明天 10 点','待确认发布','已排期'][phase-2]}</h3>
+    <p>${['AI 建议这个点发到视频号。<br>我还没点头，它能先排上吗？','还没有排期。请核对平台和时间。<br>视频号　·　明天 10:00','视频号　·　明天 10:00<br>现在还没发。发出后再看作品数据。'][phase-2]}</p>
+    ${buttons}
+   </div>
+  </div>`+guide('写成需求',phase===2?'如果这是你的账号，哪一步必须停下来等你点头？':'选完封面先停下。只有我确认平台和时间后，才能安排定时发布。')
+}
+
+</script>
+<script>
 window.vcTasks=tasks;
 // 课堂模拟只改变演示状态。
 const controls=(...buttons)=>`<div class="row controls">${buttons.join('')}</div>`;
@@ -1344,7 +1431,7 @@ function handoffKit(){
  return h('下一次，<mark>你该从哪句开始？</mark>',action('class','课堂进度','plan'))+`<div class="recap kit sequence">${rows.map(([art,t,copy],i)=>`<button data-exercise="${[6,7,8,9][i]}" ${byline(i)}>${prop(art)}<i>${pad(i+1)}</i><b>${t}</b><p>${copy}</p>${icon('chat')}</button>`).join('')}</div>
  ${guide('随堂练习','在学员端下载练习副本，试着给未出现的作品加一键补稿。')}`
 }
-const sceneFns={cover,agenda,intro:()=>chapter(0),examples,simulation,engineering:()=>chapter(1),geo,mapSix,pause,handoff:()=>chapter(2),handMap,library,boot,conflict,iteration,legacy,handoffKit,recall:()=>chapter(3),review,team,summary};
+const sceneFns={cover,agenda,intro:()=>chapter(0),examples,simulation,engineering:()=>chapter(1),geo,clipCase,mapSix,pause,handoff:()=>chapter(2),handMap,library,boot,conflict,iteration,legacy,handoffKit,recall:()=>chapter(3),review,team,summary};
 const renders=S.map(o=>o.group>0?()=>stepCard(o.group-1):sceneFns[o.id]);
 
 </script>
@@ -1563,6 +1650,6 @@ show(getHash());
     w.document.open();w.document.write('<!doctype html><meta charset="utf-8"><title>讲师小窗</title><body></body>');w.document.close();build(w)};
   setInterval(render,250)})();
 </script>
-<link rel="stylesheet" href="classroom.css?v=ea887ccce696"><script src="classroom-qr.js?v=cb3b554e0282"></script><script src="cloud.js?v=889c129e7053"></script><script src="teacher.js?v=b5b42b76344e"></script>
+<link rel="stylesheet" href="classroom.css?v=ea887ccce696"><script src="classroom-qr.js?v=cb3b554e0282"></script><script src="cloud.js?v=889c129e7053"></script><script src="teacher.js?v=5019594f00f7"></script>
 </body>
 </html>
