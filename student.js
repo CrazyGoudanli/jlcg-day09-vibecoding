@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;'
 const pad=n=>String(n).padStart(2,'0');
 const storage=window.VC?.store||localStorage;
 const roster=[
+ ['00','呆胶布','课堂操作演示'],
  ['01','裴仁基','自媒体'],
  ['02','关心慈','运动健身（高端一对一普拉提瑜伽，主理人）'],
  ['03','胡键','服饰老板（童装设计，生产，销售）'],
