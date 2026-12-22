@@ -258,6 +258,8 @@ h3{font-size:44px}
 .sources button{height:200px;padding-right:30px}
 .sources i,.readout i{font:500 28px var(--mono);color:var(--gold)}
 .sources p{margin-bottom:10px}
+.handmap [aria-pressed=true] b{color:var(--gold)}
+.handmap [aria-pressed=true] svg{color:var(--btn);box-shadow:var(--edge),0 0 0 2px var(--gold)}
 .toward{display:flex;justify-content:center;color:var(--gold);font-size:63px}
 .readout{text-align:left;padding-left:20px}
 .readout h3{font-size:57px;line-height:1.37;margin-top:27px}
@@ -1041,7 +1043,7 @@ const S=[
   ["startup","2.5","AI 开发",5],
   ["boundary","2.6","测试验收",6],
   ["handoff","c3","项目交接","divide"],
-  ["handMap","3.0","交接前的三个问题"],
+  ["handMap","3.0","交接文档 · 三种写法，一种读法"],
   ["library","3.1","首次建档 · 六份交接文档",-1],
   ["handoffKit","3.2","交接验收清单"],
   ["recall","c4","回顾与团队","divide"],
@@ -1222,12 +1224,22 @@ function pause(){
  ],3,'前四步')}</div></div>`
 }
 function handMap(){
- return `<div class="layout docs"><div class="col enter">${eyebrow('项目交接')}<h2>你明天休假，<br><mark>同事能接手吗？</mark></h2><p class="lead">把项目文件夹交给同事。<br>不听你讲解，他能回答这三个问题吗？</p></div>
- <div class="enter2">${paper('接手人的三个问题',[
-  ['怎么打开？','先点哪个文件？打开后应该看见什么？','laptop'],
-  ['哪些规则要留？','一篇文章查了两次，算几篇作品？','lock'],
-  ['还有什么没做？','哪些功能已经能用，哪些还在计划里？','checklist']
- ],1,'GEO')}</div></div>`
+ const sources=[
+  ['checklist','第一版跑通','建六份交接文档','首次建档','请把启动方法、关键规则和待办写清楚，让同事照着说明就能打开项目。'],
+  ['write','更新到 1.1','同步三份记录','迭代更新','验收通过后，记下这次改了什么、定了哪些规则、还有哪些事没做。'],
+  ['folder','老项目没文档','先只读，再补档','老项目补档','先看现有文件和运行结果，只写能核实的事实。拿不准的地方标上“待确认”。']
+ ];
+ const focus=lab('handoffMap');
+ const detail=focus===3?['开工读取','让 AI 先读 docs/，再说清项目做到哪、哪些规则不能改、接下来做什么。等你确认后再动手。']:sources[focus].slice(3);
+ return h('交接文档，<mark>三种写法，一种读法</mark>')+`
+ <div class="handmap enter2">
+  <div class="sources sequence">${sources.map(([art,a,b],i)=>keyBtn('handoffMap',i,
+   `${prop(art)}<i>${pad(i+1)}</i><div><p>${a}</p><b>${b}</b></div>${icon('chat')}`,'',byline(i))).join('')}</div>
+  ${handWires()}
+  <div class="journal">${prop('journal')}<h3>docs/</h3><p>项目交接文档</p></div>
+  <div class="toward">${icon('next')}</div>
+  ${keyBtn('handoffMap',3,`${prop('key')}<i>开工读取</i><h3>先读档<br>再复述<br><mark>确认后动手</mark></h3>${icon('chat')}`,'readout')}
+ </div>`+guide(...detail)
 }
 function review(){
  const rows=[['说清生意','谁用，解决哪一个问题？','说清谁用、解决什么问题',page('interview')],['六步开发','这一步做完怎么验收？','没查过，必须显示待测',page('mapSix')],['写好交接','同事怎么接手？','写清启动方法和关键规则',page('handMap')],['团队分工','谁来负责下一步？','让产品经理先问 5 个问题',page('team')]];
