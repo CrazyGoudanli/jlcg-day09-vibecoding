@@ -160,6 +160,7 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
  #modules i{width:32px}
  #modules small{font-size:11px;padding:0 6px}
  #steps{grid-template-columns:repeat(3,1fr);margin:10px 0;gap:4px}
+ #steps[style*="--count: 4"]{grid-template-columns:repeat(2,1fr)}
  #steps[style*="--count: 1"]{grid-template-columns:1fr}
  #steps button{padding:6px 0;font-size:14px}
  #steps small{font-size:11px}
@@ -228,3 +229,5 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
 #mdError{color:#ffa99c;font-size:15px}
 #mdError:not(:empty){margin:8px 0}
 #submit:disabled{cursor:not-allowed}
+.workspace.prompt-only{grid-template-columns:1fr;max-width:860px;margin-inline:auto}
+.workspace.prompt-only #prompts .text{max-height:360px}
