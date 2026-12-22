@@ -222,3 +222,6 @@ footer #vc-open{padding:0 18px;height:48px;font-size:20px;margin-left:auto;margi
 #vc-teacher-gate .gate-foot{margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:flex-end}
 #vc-teacher-gate .gate-foot a{color:#ffca39;font-size:13.5px;text-decoration:none}
 #vc-teacher-gate .gate-foot a:hover{text-decoration:underline}
+.vc .vfile{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--rule);margin-bottom:12px;padding-bottom:12px;white-space:normal}
+.vc .vfile strong{overflow-wrap:anywhere}
+.vc .vfile button{flex:none;color:#ffcb42}

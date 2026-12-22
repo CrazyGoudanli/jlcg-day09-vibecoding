@@ -217,3 +217,14 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
  .pass-row button{padding:9px 7px;font-size:14px}
  #join input:not([type=radio]){padding:8px 6px}
 }
+
+/* Markdown 作业 */
+.mdPick{position:relative;display:grid;justify-items:center;gap:6px;margin:10px 0;padding:21px 10px;border:1px dashed #ffcb4260;border-radius:15px;background:#ffcb4207;color:var(--y);text-align:center}
+.mdPick:hover,.mdPick:focus-within{border-color:var(--y);background:#ffcb4210}
+.mdPick small{color:var(--dim);letter-spacing:0;font-weight:400}
+#markdown{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+.mdFile{display:flex;align-items:center;gap:14px;justify-content:space-between;overflow-wrap:anywhere}
+.mdFile button{flex:none;color:var(--y);padding:5px 12px;font-size:14px}
+#mdError{color:#ffa99c;font-size:15px}
+#mdError:not(:empty){margin:8px 0}
+#submit:disabled{cursor:not-allowed}

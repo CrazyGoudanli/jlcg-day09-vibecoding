@@ -145,7 +145,11 @@
   </div>`;
  };
 
- const answer=w=>`<div class="vwork">${esc(w.body)}${w.image?`<img src="${esc(w.image)}" alt="学员截图">`:''}</div>`;
+ const answer=(w,anonymous=false)=>{
+  const file=VCFiles.unpack(idx,w.body);
+  const bar=file&&!anonymous?`<div class="vfile"><strong>${esc(file.name)}</strong>${btn('download','下载附件')}</div>`:'';
+  return `<div class="vwork">${bar}${esc(file?.text??w.body)}${w.image?`<img src="${esc(w.image)}" alt="学员截图">`:''}</div>`;
+ };
  function brief(){
   const [name,out,ask,hint]=task(),lines=steps[idx];
   return `<section class="vbrief"><b>${scope()}　 /　课堂作业 ${num(idx+1)}　·　${name}</b><h2>${ask}</h2>
@@ -162,7 +166,7 @@
   view=kind;
   if(!kind){emit('');return}
   if(presenter&&(!presenter.audience()||presenter.audience().closed)){view='';error('请先在演讲者模式点击「开始放映」');return}
-  const content=kind==='qr'?qr(true):kind==='practice'?exercise():`<h2>课堂点评　·　${task()[1]}</h2>${answer(detail.work[idx])}`;
+  const content=kind==='qr'?qr(true):kind==='practice'?exercise():`<h2>课堂点评　·　${task()[1]}</h2>${answer(detail.work[idx],true)}`;
   emit(content+(presenter?'':btn('hide','返回控场')));
  }
  const cast=(kind,label)=>btn(view?'hide':'show-'+kind,view?'结束投屏':label);
@@ -338,7 +342,7 @@
   const rows=[['学号','姓名',...snap.tasks.map(x=>x[0])]];
   for(const s of snap.students){
    const {work}=await api('detail',{no:s.no,brief:true});
-   rows.push([s.no,s.name,...snap.tasks.map((_,i)=>work[i]?(work[i].body+(work[i].image?' [含截图]':'')):'未交')])
+   rows.push([s.no,s.name,...snap.tasks.map((_,i)=>work[i]?(VCFiles.content(i,work[i].body)+(work[i].image?' [含截图]':'')):'未交')])
   }
   const cell=v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Day09-VibeCoding-课堂作业.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
@@ -350,6 +354,11 @@
   const target=e.target.closest('[data-v]');
   if(!target)return;
   const a=target.dataset.v;
+  if(a==='download'){
+   const file=VCFiles.unpack(idx,detail.work[idx]?.body);
+   if(file)VCFiles.download(file);
+   return
+  }
   if(a==='open-student'){window.open(studentUrl(),'_blank','noopener');return}
   if(a==='copy-url'){
    const txt=studentUrl()+(snap?.pin?`\n学员课堂密码：${snap.pin}`:'');
