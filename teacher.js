@@ -132,7 +132,7 @@
    <section class="vqr-info">
     <h2>扫码进入 <em>Vibe Coding 实战台</em></h2>
     <div class="vqr-steps">
-     <div><b>01</b><span>输入学员密码${snap?.pin?` <em>${esc(snap.pin)}</em>`:''}，填写学号与姓名入场</span></div>
+     <div><b>01</b><span>选择自己的名字，输入学员密码即可进入实战台</span></div>
      <div><b>02</b><span>跟随老师逐关完成「六步工程法」与「交接与迭代」十份作业</span></div>
      <div><b>03</b><span>结业开启领取，一键获得 <em>项目档案与四人 AI 产研团队</em></span></div>
     </div>
@@ -234,7 +234,7 @@
    </div>
    ${total?`<div class="vlist">${cards}</div>`:`<div class="vempty">
     <p>还没有同学扫码入场</p>
-    <span>点击右上角「📱 亮出扫码二维码」让同学扫码填写学号姓名加入课堂。</span>
+    <span>点击右上角「📱 亮出扫码二维码」让同学扫码，选择自己的名字并输入课堂口令。</span>
     ${btn('qr','📱 亮出学员扫码二维码','vgold')}
    </div>`}
   </section>`;

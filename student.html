@@ -1,15 +1,24 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>学员实战台 · DAY 09 Vibe Coding</title><link rel="stylesheet" href="student.css?v=c43ca6e52dea"><link rel="stylesheet" href="icons.css?v=d8aa2b515e9d"></head>
+<title>学员实战台 · DAY 09 Vibe Coding</title><link rel="stylesheet" href="student.css?v=6824df394cad"><link rel="stylesheet" href="icons.css?v=d8aa2b515e9d"></head>
 <body>
 <main id="entry">
  <form id="join">
   <div class="row"><img class="brand" src="media/brand/qieman-logo.png" alt="且曼学院 AI"><small class="edition-pill">DAY 09 · VIBE CODING 实战台</small></div>
-  <div class="welcome"><img src="media/objects/engineer.png" alt=""><div><h1>创建你的<b>项目档案</b></h1><p>用六步做出第一版，再练习交接与迭代。交齐十份作业，领取项目档案和四人 AI 产研团队。</p></div></div>
-  <div class="pair"><label>01 · 学号<input name="no" maxlength="2" required inputmode="numeric" pattern="[0-9]{1,2}" placeholder="例如 01"></label>
-  <label>02 · 姓名<input name="name" maxlength="24" required placeholder="填写你的姓名"></label></div>
-  <label id="pinRow" hidden>03 · 课堂密码<input name="pin" type="password" autocomplete="off" maxlength="24" placeholder="请输入老师公布的学员密码"></label>
-  <button class="gold">进入课堂实战台　→</button><p id="error" role="alert"></p>
+  <div class="welcome"><img src="media/objects/engineer.png" alt=""><div><h1>创建你的<b>项目档案</b></h1><p>六步做出第一版，再练交接与迭代。交齐十份作业，领取项目档案和四人 AI 产研团队。</p></div></div>
+  <p id="join-guide">选自己的名字，输入大屏上的课堂口令。</p>
+  <fieldset id="roster">
+   <legend>01 · 选择你的名字</legend>
+   <div id="name-grid"></div>
+  </fieldset>
+  <div id="access">
+   <div class="row"><label id="pinRow" for="class-pin" hidden>02 · 输入课堂口令</label><span id="chosen" aria-live="polite"></span></div>
+   <div class="pass-row">
+    <input id="class-pin" name="pin" type="password" autocomplete="off" maxlength="24" placeholder="输入大屏显示的课堂口令" hidden>
+    <button type="submit" class="gold">进入实战台</button>
+   </div>
+   <p id="error" role="alert"></p>
+  </div>
   <details id="resume"><summary>换设备续做</summary><p>在原设备上点击左上角的名字，查看换机码。</p><input name="code" aria-label="换机码" placeholder="填写原设备的换机码" autocomplete="off"></details>
   <footer class="auth-foot"><span id="auth-sync-label" class="sync-pill"><i class="dot"></i><span>正在连接云端课堂…</span></span></footer>
  </form>
@@ -34,4 +43,4 @@
 </main>
 <dialog><button id="close" aria-label="关闭">×</button><div id="detail"></div></dialog>
 <output hidden role="status"></output>
-<script src="cloud.js?v=889c129e7053"></script><script src="student.js?v=530e906bf25b"></script></body></html>
+<script src="cloud.js?v=889c129e7053"></script><script src="student.js?v=42b848462124"></script></body></html>

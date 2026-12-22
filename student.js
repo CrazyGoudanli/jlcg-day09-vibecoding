@@ -2,10 +2,42 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
 const storage=window.VC?.store||localStorage;
+const roster=[
+ ['01','裴仁基','自媒体'],
+ ['02','关心慈','运动健身（高端一对一普拉提瑜伽，主理人）'],
+ ['03','胡键','服饰老板（童装设计，生产，销售）'],
+ ['04','张玉粉','酒店、服装生产采购'],
+ ['05','陆诗君','智慧公文（销售总监）'],
+ ['06','邱萌萌','新能源，建筑-公司运营，招投标，以及相关工程类（市场部负责人）'],
+ ['07','阮梦秋','服务业（采耳头疗店/美甲店 老板）'],
+ ['08','张文信','摄影 连锁肖像馆（老板）'],
+ ['09','李葛强','通信及砖厂（呼叫中心和烧结砖，老板）'],
+ ['10','管雪飞','美容业（美容院老板）'],
+ ['11','徐玮','酒店、物业园区管理'],
+ ['12','张宇','自媒体博主'],
+ ['13','闵勇','品牌咨询、创意策划'],
+ ['14','马强','摄影、传统拍摄'],
+];
+const form=$('#join'),pinInput=$('#class-pin');
+$('#name-grid').innerHTML=roster.map(([no,name,industry])=>`
+ <label class="name-card">
+  <input type="radio" name="no" value="${no}" required>
+  <span class="card-face"><span>NO.${no}</span><strong>${esc(name)}</strong><span title="${esc(industry)}">${esc(industry)}</span></span>
+ </label>`).join('');
+$('#name-grid').onchange=e=>{
+ const [no,name]=roster.find(([id])=>id===e.target.value);
+ $('#chosen').textContent='已选 '+no+' · '+name;
+ $('#error').textContent='';
+ if(matchMedia('(max-width:660px)').matches){
+  $('#access').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+};
 if(window.VC){
- $('#pinRow').hidden=false;
- $('[name=pin]').required=true;
- if(VC.pin)$('[name=pin]').value=VC.pin;
+ $('#pinRow').hidden=pinInput.hidden=false;
+ pinInput.required=true;
+ if(VC.pin)pinInput.value=VC.pin;
+}else{
+ $('#join-guide').textContent='选自己的名字，进入课堂实战台。';
 }
 const authSync=$('#auth-sync-label');
 if(authSync){
@@ -25,7 +57,7 @@ function popup(html){$('#detail').innerHTML=html;$('dialog').showModal()}
 $('#close').onclick=()=>$('dialog').close();
 function openAccountModal(){
  if(!user)return;
- popup(`<h2>#${user.no} · ${esc(user.name)}</h2><p>换设备时，输入同一学号、姓名和下方换机码。请保管好换机码，不要发到群里。</p><b>${user.token}</b><p>草稿只存在当前浏览器。退出前请记下换机码，重新登录时需要填写。</p><button id="exit">退出本机登录</button>`);
+ popup(`<h2>#${user.no} · ${esc(user.name)}</h2><p>换设备时，选择自己的名字，展开「换设备续做」并填写下方换机码。请保管好换机码，不要发到群里。</p><b>${user.token}</b><p>草稿只存在当前浏览器。退出前请记下换机码，重新登录时需要填写。</p><button id="exit">退出本机登录</button>`);
  $('#exit').onclick=()=>{storage.removeItem('vc-user');storage.removeItem('vc-id-'+Number(user.no));location.reload()}
 }
 $('#account').onclick=openAccountModal;
@@ -249,14 +281,27 @@ async function enter(){
  go(last==null?state.room.current:Number(last));
  setInterval(poll,2500);addEventListener('focus',poll)
 }
-$('#join').onsubmit=async e=>{
+form.onsubmit=async e=>{
  e.preventDefault();
- const d=Object.fromEntries(new FormData(e.target));
+ const submit=form.querySelector('button[type=submit]');
+ if(submit.disabled)return;
+ const data=new FormData(form);
+ const student=roster.find(([id])=>id===data.get('no'));
+ if(!student){$('#error').textContent='请先选择自己的名字';return}
+ const [no,name]=student;
+ const code=data.get('code').trim()||storage.getItem('vc-id-'+Number(no))||'';
+ $('#error').textContent='';
+ submit.disabled=$('#roster').disabled=true;
  try{
-  user=await request('join',{name:d.name,no:d.no,pin:d.pin.trim()},d.code.trim()||storage.getItem('vc-id-'+Number(d.no))||'');
+  user=await request('join',{no,name,pin:pinInput.value.trim()},code);
   storage.setItem('vc-id-'+Number(user.no),user.token);
-  storage.setItem('vc-user',JSON.stringify(user));await enter()
- }catch(err){$('#pinRow').hidden=!window.VC;$('#error').textContent=err.message;$('#resume').open=true}
+  storage.setItem('vc-user',JSON.stringify(user));
+  await enter();
+  form.reset();
+ }catch(err){
+  $('#error').textContent=err.message;
+  if(err.message.includes('换机码')){$('#resume').open=true;form.elements.code.focus()}
+ }finally{submit.disabled=$('#roster').disabled=false}
 };
-if(location.protocol==='file:'){$('#error').textContent='请扫码进入老师已启动的课堂。';$('#join button').disabled=true}
+if(location.protocol==='file:'){$('#error').textContent='请扫码进入老师已启动的课堂。';form.querySelector('button[type=submit]').disabled=true}
 else if(user)enter().catch(e=>$('#error').textContent=e.message);
