@@ -160,7 +160,7 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
  #modules i{width:32px}
  #modules small{font-size:11px;padding:0 6px}
  #steps{grid-template-columns:repeat(3,1fr);margin:10px 0;gap:4px}
- #steps[style*="--count: 4"]{grid-template-columns:repeat(2,1fr)}
+ #steps[style*="--count: 1"]{grid-template-columns:1fr}
  #steps button{padding:6px 0;font-size:14px}
  #steps small{font-size:11px}
  #content{padding:17px 15px;border-radius:18px}
@@ -209,10 +209,6 @@ output{pointer-events:none;position:fixed;bottom:6%;left:50%;transform:translate
  textarea{min-height:140px}
 }
 
-.rewrite-demo{margin-top:16px;padding:14px 0;border-top:1px solid #ffffff26;font-size:15px}
-.rewrite-demo p{margin:9px 0;color:#ccc}
-.rewrite-demo>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.rewrite-demo button{background:var(--y);color:#171717;padding:7px 12px;font-size:15px}
 
 @media(max-width:365px){
  #entry{padding:6px}
