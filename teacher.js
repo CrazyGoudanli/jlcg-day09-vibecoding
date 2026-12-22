@@ -69,7 +69,7 @@
   pill.innerHTML=`<i></i><span>学员实战台</span><small>${offline?'重连中':snap?online()+'/'+snap.students.length+' 在线':'扫码监控'}</small>`;
   pill.classList.toggle('connected',!!snap&&!offline);
  }
- const pageMap={10:0,11:1,12:2,13:3,15:4,16:5,19:6,20:7,21:7,22:8,23:9};
+ const pageMap={9:0,10:1,11:2,12:3,14:4,15:5,18:6,19:7,20:7,21:8,22:9};
  const curPage=()=>presenter?.page()||Number(document.querySelector('.slide.on')?.id.slice(1))||1;
  const task=()=>snap?.tasks[idx]||window.vcTasks?.[idx]||query('#f-cur')?.contentWindow.vcTasks?.[idx];
  const steps=[
@@ -106,7 +106,7 @@
    const name=snap.tasks[mapped]?.[0]||'';
    return `<div class="vsuggest"><span>✨ 当前在第 ${pg} 页：一键解锁「${num(mapped+1)} · ${esc(name)}」</span>${btn('quick-'+mapped,'立即解锁本环节 →','vgold')}</div>`;
   }
-  if(pg>=24&&!snap.room.final){
+  if(pg>=23&&!snap.room.final){
    return `<div class="vsuggest"><span>🎁 已讲到结业收尾：一键开启「结业领取 · 四人 AI 产研团队」</span>${btn('final','立即开启结业领取 →','vgold')}</div>`;
   }
   return '';
