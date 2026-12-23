@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>String(n).padStart(2,'0');
-const HW=6,FINISH=10;
+const HW=4,SIX=6,FINISH=10;
 const storage=window.VC?.store||localStorage;
 const roster=[
  ['00','呆胶布','课堂操作演示'],
@@ -77,14 +77,14 @@ function keep(){
  try{storage.setItem(key(idx),JSON.stringify(record));if(!$('#useSent'))$('#status').textContent='草稿已存本机'}
  catch{$('#status').textContent='本机空间不足，请勿刷新，尽快提交'}
 }
-const groups=[['六步工程法',0,HW],['项目交接',HW,FINISH],['结业领取',FINISH,FINISH+1]];
+const groups=[['六步工程法',0,SIX],['项目交接',SIX,FINISH],['结业领取',FINISH,FINISH+1]];
 function nav(){
  const n=doneHwCount();
  const [_,start,end]=groups.find(([,a,b])=>idx>=a&&idx<b);
  $('#modules').innerHTML=groups.map(([name,a,b],j)=>{
   const indices=state.tasks.map((_,i)=>i).slice(a,b);
-  const target=j===2?FINISH:indices.includes(idx)?idx:j===1?(indices.find(i=>open(i)&&!isCopied(i))??[...indices].reverse().find(open)??a):(indices.find(i=>open(i)&&!done(i))??indices.find(open)??a);
-  const progress=j===2?n+'/'+HW:j===1?indices.filter(open).length+'/'+(b-a):indices.filter(done).length+'/'+(b-a);
+  const target=j===2?FINISH:indices.includes(idx)?idx:j===1?(indices.find(i=>open(i)&&!isCopied(i))??[...indices].reverse().find(open)??a):(indices.find(i=>i<HW&&open(i)&&!done(i))??indices.find(i=>i>=HW&&open(i)&&!isCopied(i))??indices.find(open)??a);
+  const progress=j===2?n+'/'+HW:j===1?'解锁 '+indices.filter(open).length+'/'+(b-a):'作业 '+n+'/'+HW;
   return `<button data-step="${target}" aria-current="${a===start}"><i class="mini" data-glyph="${['layers','journal','cup'][j]}"></i><strong>${name}</strong><small>${progress}</small></button>`
  }).join('');
  const status=i=>i>=HW?(!open(i)?'待解锁':isCopied(i)?'已复制':'可复制'):(!open(i)?(done(i)?'已交 · 锁定':'待解锁'):draft(i)?'有草稿':done(i)?'已提交':'可练习');
@@ -99,7 +99,7 @@ function nav(){
  const showBanner=final?idx!==FINISH:open(current)&&current!==idx;
  if(wrap)wrap.hidden=!showBanner;
  follow.hidden=!showBanner;
- follow.textContent=final?'🎁 六份作业已交齐，老师已开放领取专属团队 →':current>=HW?'✨ 老师已解锁「'+state.tasks[current][0]+'」提示词，点击前往复制 →':'✨ 老师已开放「'+state.tasks[current][0]+'」，点击前往 →';
+ follow.textContent=final?'🎁 前四步作业已交齐，老师已开放领取专属团队 →':current>=HW?'✨ 老师已解锁「'+state.tasks[current][0]+'」提示词，点击前往复制 →':'✨ 老师已开放「'+state.tasks[current][0]+'」，点击前往 →';
  follow.onclick=()=>go(final?FINISH:current);
 }
 $('#desk').onclick=e=>{const b=e.target.closest('[data-step]');if(b&&Number(b.dataset.step)!==idx)go(+b.dataset.step)};
@@ -121,7 +121,7 @@ function textContext(limit,items=work){
  return arr.join('\n\n')
 }
 function personalize(body,i,items){
- if(i>=HW)return body;
+ if(i>=SIX)return body;
  const context=textContext(i,items);
  return (context?'以下是我的项目资料，仅供参考。\n\n'+context+'\n\n本次任务\n':'')+body
 }
@@ -132,24 +132,6 @@ async function copy(t){
   if(!ok){popup('<h2>请长按复制</h2><textarea readonly></textarea>');$('#detail textarea').value=t;$('#detail textarea').select();return}
  }
  say('已复制，请粘贴到 AI 编程工具')
-}
-function imagePreview(){
- $('#shot').innerHTML=record.image?`<img alt="截图预览" src="${record.image}">${btn('remove','移除截图')}`:'';
- if($('#remove'))$('#remove').onclick=()=>{record.image='';$('#photo').value='';imagePreview();keep()}
-}
-async function upload(file){
- if(!file)return;
- const id=revision;
- try{
-  const img=await createImageBitmap(file),el=document.createElement('canvas');
-  const scale=Math.min(1,1560/Math.max(img.width,img.height));
-  el.width=img.width*scale;el.height=img.height*scale;
-  el.getContext('2d').drawImage(img,0,0,el.width,el.height);img.close();
-  const url=el.toDataURL('image/jpeg',.8);
-  if(url.length>1700000)throw Error();
-  if(id!==revision||pending)return;
-  record.image=url;imagePreview();keep()
- }catch{say('请换一张更小的 PNG 或 JPG 截图')}
 }
 function markdownPreview(){
  const file=VCFiles.unpack(idx,record.body);
@@ -231,15 +213,17 @@ async function draw(){
  if(i===FINISH)return finish(id);
  const [title,task,ask,hint]=state.tasks[i];
  const glyph=['bulb','checklist','layers','calendar','laptop','verify','journal','key','write','folder'][i];
- const art=`<div class="${i<HW?'art':'mini desk'}" data-glyph="${glyph}"></div>`;
+ const art=`<div class="${i<SIX?'art':'mini desk'}" data-glyph="${glyph}"></div>`;
  if(i>=HW){
-  const hero=`<header class="hero">${art}<div><small>项目交接 ${pad(i-HW+1)}　/　4　·　${title}（免交作业）</small><h1>${task}</h1><p>${ask}</p></div><div class="time">${open(i)?'已解锁':'待解锁'}<small>${!open(i)?'请跟随老师':isCopied(i)?'已复制提示词':'免交作业 · 直接复制'}</small></div></header>`;
+  const label=i<SIX?`六步工程法 ${pad(i+1)}　/　${SIX}　·　${title}（免交作业）`:`项目交接 ${pad(i-SIX+1)}　/　4　·　${title}（免交作业）`;
+  const hero=`<header class="hero">${art}<div><small>${label}</small><h1>${task}</h1><p>${ask}</p></div><div class="time">${open(i)?'已解锁':'待解锁'}<small>${!open(i)?'请跟随老师':isCopied(i)?'已复制提示词':'免交作业 · 直接复制'}</small></div></header>`;
   if(!open(i)){
    main.innerHTML=hero+`<div class="locked"><i class="mini" data-glyph="lock"></i><h3>等待老师解锁「${title}」提示词</h3><p>本环节无需提交作业。老师解锁后，这里会自动显示可直接复制的提示词。</p></div>`;return
   }
   main.innerHTML=hero+`<div class="workspace prompt-only"><section class="instructions">
-   <div class="row"><h3>复制「${esc(title)}」提示词</h3><a href="practice.zip" download="GEO工作台练习副本.zip">没有项目？下载练习副本 ↓</a></div>
+   <div class="row"><h3>复制「${esc(title)}」提示词</h3>${i>=SIX?'<a href="practice.zip" download="GEO工作台练习副本.zip">没有项目？下载练习副本 ↓</a>':''}</div>
    <p>${esc(hint)}</p>
+   ${i<SIX&&textContext(i)?'<details><summary>复制时自动带入前四步已交成果</summary><div class="text">'+esc(textContext(i))+'</div></details>':''}
    <div id="prompts">正在获取本步提示词…</div>
   </section></div>`;
   return loadPrompts(i,id);
@@ -258,12 +242,11 @@ async function draw(){
 </section>
  <section class="submit"><div class="row"><h3><b>02</b>　提交成果</h3>${btn('help',state.help===i?'撤回求助':'我遇到困难')}</div>
  <p>${hint}</p>
- ${i===4?`<label class="upload">项目运行截图<input type="file" id="photo" aria-label="上传截图" accept="image/*"></label><div id="shot"></div>`:''}
  ${VCFiles.required(i)?`<label class="mdPick">
   <input id="markdown" type="file" accept=".md,.markdown" aria-labelledby="mdLabel">
   <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
   <strong id="mdLabel">选择 Markdown 文件</strong><small>.md 或 .markdown · UTF-8 · 最多 39,800 字</small></label>
-  <div id="mdError" role="alert"></div><div id="mdPreview"></div>`:`<textarea id="body" maxlength="40000" placeholder="${i===4?'补充说明（选填）':'把'+task+'粘贴在这里…'}" aria-label="作业内容"></textarea>`}
+  <div id="mdError" role="alert"></div><div id="mdPreview"></div>`:`<textarea id="body" maxlength="40000" placeholder="把${task}粘贴在这里…" aria-label="作业内容"></textarea>`}
  <span id="status">${saved?'本机草稿，尚未提交':sent?'已同步给老师，可继续更新':'请勿提交密码、密钥或客户隐私'}</span>
  ${btn('submit',sent?'更新本关作业':'提交本关作业　→','gold')}</section></div>`;
  clock();
@@ -278,7 +261,6 @@ async function draw(){
   $('#body').value=record.body;
   $('#body').oninput=e=>{record.body=e.target.value;keep()};
  }
- if($('#photo')){imagePreview();$('#photo').onchange=e=>upload(e.target.files[0])}
  $('#help').onclick=async()=>{
   try{const on=state.help!==i;await request('help',{i,on});state.help=on?i:null;say(on?'老师可以看到你的求助了':'已撤回求助');poll()}
   catch(e){say(e.message)}
@@ -297,7 +279,7 @@ async function finish(id){
  const teamArt=roles.map((name,j)=>`<div><i data-glyph="bot${j}"></i>${name}</div>`).join('');
  $('#content').innerHTML=`<section class="graduation ${available?'ready':''}"><small>DAY 09　 /　结业领取</small>
  <h1>${available?esc(user.name)+' 的':'我的'}<b> AI 产研团队</b></h1>
- <p>${missing.length?'还差 '+missing.length+' 份作业，点下方环节返回补交。':available?'把团队提示词发给 AI，四位 Bot 会先介绍自己，再各给你一句可以直接用的指令。':'已交齐六份作业，等待老师开放领取。'}</p>
+ <p>${missing.length?'还差 '+missing.length+' 份作业，点下方环节返回补交。':available?'把团队提示词发给 AI，四位 Bot 会先介绍自己，再各给你一句可以直接用的指令。':'已交齐前四步作业，等待老师开放领取。'}</p>
  <div class="team">${teamArt}</div><div id="gift">${hwTasks.map(([t],i)=>done(i)?'':`<button data-step="${i}">${t} ↗</button>`).join('')}</div></section>`;
  if(missing.length||!state.room.final)return;
  try{

@@ -23,7 +23,7 @@
   }catch{return null}
  };
  if(mode==='cur'||mode==='next')return;
- const HW=6;
+ const HW=4,SIX=6;
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const num=n=>String(n).padStart(2,'0');
  const fmt=n=>num(Math.floor(n/60))+':'+num(n%60);
@@ -76,7 +76,7 @@
 
  const btn=(action,title,cls='')=>`<button type="button" data-v="${action}" class="${cls}">${title}</button>`;
  const pill=query('#vc-open');
- const scope=()=>idx<HW?'六步工程法':'项目交接';
+ const scope=()=>idx<SIX?'六步工程法':'项目交接';
  const online=()=>snap.students.filter(s=>snap.now-s.seen<18000).length;
  const doneHw=s=>s.done.filter(i=>i<HW).length;
  const studentUrl=()=>readUrlOverride()||snap?.url||new URL('student.html'+(window.VC?.demo?'?demo=1':''),location.href).href;
@@ -95,8 +95,8 @@
   ['把使用过程讲给 AI','从打开项目到得到结果，按顺序说一遍。','划清第一版的范围','留下必须做的功能，列出这次先不做的事。','逐条核对需求','删掉 AI 自作主张加上的功能。'],
   ['把确认过的需求交给 AI','让它给出可行的做法，并解释各自的限制。','问清运行和维护方式','在哪里打开？数据放在哪儿？以后谁来改？','选一个自己能用的方案','用自己的话讲清它怎么运行，为什么选它。'],
   ['拆成一项项能验收的任务','让 AI 按确认过的方案列出开发清单。','排好先后顺序','优先做能走通主要流程的功能。','写下第一项怎么验','点哪里、做什么、应该看到什么结果？'],
-  ['选定清单上的第一项','让 AI 只做这一项，完成后先停下来。','在自己的电脑上打开项目','自己点一次，确认结果和计划一致。','留下运行截图','截取实际运行画面，避开密钥和客户信息。'],
-  ['按需求走一遍正常流程','记下操作和实际结果。','试一次异常输入','留空、重复点击，看看会发生什么。','整理验收结果','把通过项和待修问题分开，修好后再试。'],
+  ['选定清单上的第一项','让 AI 先搭目录、再每次只做当前一项。','在自己的电脑上打开项目','自己点一次，确认结果和计划一致。','逐项验证后再往下走','本环节免交作业，解锁后学员直接复制提示词。'],
+  ['按需求走一遍正常流程','让 AI 给出自查和端到端联调清单。','试一次异常输入','留空、重复点击，看看会发生什么。','对照最初需求核对状态','本环节免交作业，解锁后学员直接复制提示词。'],
   ['完整阅读当前项目','让 AI 自动检查代码、目录、配置文件和已有说明。','生成 docs/ 六份文档','补齐 README、PROJECT_CONTEXT、ARCHITECTURE、ROADMAP、CHANGELOG、TODO。','核对待确认事项','禁止凭空猜测，不确定处统一标为「待确认」并提醒人工补充。'],
   ['新开对话先读 docs/','读取全部六份项目文档，对齐背景、结构与待办。','先听 AI 总结理解','说明已完成内容、待开发内容，以及文档与代码不一致之处。','确认后再发需求','要求 AI 不要立即修改代码，等你确认后再动手。'],
   ['本轮开发验收完成','确认新功能或修改已经在本地亲自验证通过。','自动同步三份核心记录','更新 CHANGELOG.md、PROJECT_CONTEXT.md 和 TODO.md。','保持最小文档改动','保持文档与代码同步，除非必要不改其他文档。'],
@@ -120,7 +120,7 @@
   if(!snap||tab!=='wall')return '';
   const pg=curPage();
   if(pg>=16&&pg<=18){
-   const nextHand=(idx>=HW&&idx<10&&!snap.room.open[idx])?idx:[6,7,8,9].find(k=>!snap.room.open[k]);
+   const nextHand=(idx>=SIX&&idx<10&&!snap.room.open[idx])?idx:[6,7,8,9].find(k=>!snap.room.open[k]);
    if(nextHand!=null){
     const name=snap.tasks[nextHand]?.[0]||'';
     return `<div class="vsuggest"><span>✨ 项目交接提示词（免交作业）：一键解锁「${num(nextHand+1)} · ${esc(name)}」</span>${btn('quick-'+nextHand,'立即解锁提示词 →','vgold')}</div>`;
@@ -130,7 +130,8 @@
   const mapped=pageMap[pg];
   if(mapped!=null&&!snap.room.open[mapped]){
    const name=snap.tasks[mapped]?.[0]||'';
-   return `<div class="vsuggest"><span>✨ 当前在第 ${pg} 页：一键解锁「${num(mapped+1)} · ${esc(name)}」</span>${btn('quick-'+mapped,'立即解锁本环节 →','vgold')}</div>`;
+   const free=mapped>=HW;
+   return `<div class="vsuggest"><span>✨ 当前在第 ${pg} 页${free?'（免交作业）':''}：一键解锁「${num(mapped+1)} · ${esc(name)}」${free?'提示词':''}</span>${btn('quick-'+mapped,free?'立即解锁提示词 →':'立即解锁本环节 →','vgold')}</div>`;
   }
   if(pg>=19&&!snap.room.final){
    return `<div class="vsuggest"><span>🎁 已讲到结业收尾：一键开启「结业领取 · 四人 AI 产研团队」</span>${btn('final','立即开启结业领取 →','vgold')}</div>`;
@@ -159,7 +160,7 @@
     <h2>扫码进入 <em>Vibe Coding 实战台</em></h2>
     <div class="vqr-steps">
      <div><b>01</b><span>选择自己的名字，输入学员密码即可进入实战台</span></div>
-     <div><b>02</b><span>跟随老师完成「六步工程法」六份作业，依次解锁复制「项目交接」四段提示词</span></div>
+     <div><b>02</b><span>完成前四步随堂作业即可结业，开发、验收与交接提示词随堂解锁直接复制</span></div>
      <div><b>03</b><span>结业开启领取，一键获得 <em>项目档案与四人 AI 产研团队</em></span></div>
     </div>
     ${snap?.pin?`<div class="vpin">学员课堂密码：<b>${esc(snap.pin)}</b></div>`:''}
@@ -180,7 +181,7 @@
  };
  function brief(){
   const [name,out,ask,hint]=task(),lines=steps[idx];
-  const label=idx<HW?`${scope()}　 /　课堂作业 ${num(idx+1)}　·　${name}`:`${scope()}　 /　提示词 ${num(idx-HW+1)}　·　${name}（免交作业）`;
+  const label=idx<HW?`${scope()}　 /　课堂作业 ${num(idx+1)}　·　${name}`:`${scope()}　 /　提示词 ${num(idx<SIX?idx+1:idx-SIX+1)}　·　${name}（免交作业）`;
   return `<section class="vbrief"><b>${label}</b><h2>${ask}</h2>
   ${[0,2,4].map(n=>`<div class="vline"><b>${num(n/2+1)}</b><div><strong>${lines[n]}</strong><p>${lines[n+1]}</p></div></div>`).join('')}
   <div class="vout"><b>${idx<HW?'本次提交':'本节提示词'}　${out}</b><p>${hint}</p></div></section>`
@@ -201,7 +202,7 @@
  const cast=(kind,label)=>btn(view?'hide':'show-'+kind,view?'结束投屏':label);
 
  function personTabs(){
-  return `<div class="vmodules"><button type="button" data-v="work-0" aria-pressed="true">六步工程法（01–06 随堂作业）</button></div><div class="vnav" style="--cols:${HW}">${snap.tasks.slice(0,HW).map(([name],i)=>`<button type="button" data-v="work-${i}" aria-pressed="${idx===i}">${num(i+1)}　${name}<small>${detail.work[i]?'已交 ✓':'未交'}</small></button>`).join('')}</div>`
+  return `<div class="vmodules"><button type="button" data-v="work-0" aria-pressed="true">前四步必交作业（01–04）</button></div><div class="vnav" style="--cols:${HW}">${snap.tasks.slice(0,HW).map(([name],i)=>`<button type="button" data-v="work-${i}" aria-pressed="${idx===i}">${num(i+1)}　${name}<small>${detail.work[i]?'已交 ✓':'未交'}</small></button>`).join('')}</div>`
  }
 
  function monitorView(){
@@ -210,21 +211,21 @@
   const helpCount=students.filter(s=>s.help!=null).length;
   const finishCount=students.filter(s=>doneHw(s)===HW).length;
   const left=`<aside class="vleft">
-   <div class="vsec"><strong>① 六步工程法（逐关解锁）</strong><span>01–06</span></div>
+   <div class="vsec"><strong>① 六步工程法（前四步收作业）</strong><span>01–06</span></div>
    <div class="vunlock-list">
-    ${snap.tasks.slice(0,HW).map(([name],i)=>{
-     const open=Boolean(room.open[i]);
+    ${snap.tasks.slice(0,SIX).map(([name],i)=>{
+     const open=Boolean(room.open[i]),free=i>=HW;
      return `<div class="vunlock-row ${open?'open':''}">
       <b>${num(i+1)} · ${esc(name)}</b>
-      <small>已交 ${count(i)}/${total}</small>
+      <small>${free?(open?'免交 · 可复制':'免交作业'):`已交 ${count(i)}/${total}`}</small>
       <button type="button" class="vtoggle" data-v="toggle-${i}">${open?'🔓 已开放':'🔒 解锁'}</button>
      </div>`;
     }).join('')}
    </div>
    <div class="vsec" style="margin-top:4px"><strong>② 项目交接（免交 · 解锁复制）</strong><span>07–10</span></div>
    <div class="vchips">
-    ${snap.tasks.slice(HW,10).map(([name],k)=>{
-     const i=k+HW,open=Boolean(room.open[i]);
+    ${snap.tasks.slice(SIX,10).map(([name],k)=>{
+     const i=k+SIX,open=Boolean(room.open[i]);
      return `<button type="button" class="vchip ${open?'open':''}" data-v="toggle-${i}">
       <span>${open?'🔓 ':'🔒 '}${num(i+1)} ${esc(name)}</span><small>${open?'可复制':'待解锁'}</small>
      </button>`;
@@ -244,7 +245,7 @@
     <div class="vstu-top"><strong>#${esc(s.no)} · ${esc(s.name)}</strong><small>看作业 / 投屏 →</small></div>
     <div class="vstu-stage">
      <span class="vstage-live ${asking?'help':isOn?'':'off'}"><i></i>${asking?'🆘 求助：'+esc(stageName):(isOn?'👁️ 位于：':'暂离 · ')+esc(stageName)}</span>
-     <span class="vdots" title="已完成 ${doneHw(s)}/${HW} 份作业">${snap.tasks.slice(0,HW).map((_,i)=>`<i class="${s.done.includes(i)?'done':''} ${s.help===i?'need':''}"></i>`).join('')}</span>
+     <span class="vdots" title="已完成 ${doneHw(s)}/${HW} 份必交作业">${snap.tasks.slice(0,HW).map((_,i)=>`<i class="${s.done.includes(i)?'done':''} ${s.help===i?'need':''}"></i>`).join('')}</span>
     </div>
    </button>`;
   }).join('');
